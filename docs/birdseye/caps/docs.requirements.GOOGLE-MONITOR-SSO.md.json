@@ -3,7 +3,10 @@
   "role": "doc",
   "public_api": [],
   "risks": [],
-  "tests": [],
+  "tests": [
+    "tests/browser/monitor-registration.browser.mjs",
+    "tests/test_monitor_factors.py"
+  ],
   "deps_in": [
     "HUB.codex.md",
     "README.md",
@@ -12,11 +15,13 @@
     "docs/acceptance/AC-20261127-05.md",
     "docs/acceptance/AC-20261127-07.md",
     "docs/acceptance/AC-20261128-04.md",
+    "docs/acceptance/AC-20261202-01.md",
     "docs/requirements/API-CONTRACTS.md",
     "docs/tasks/TASK.google-monitor-sso-11-27-2026.md",
     "docs/tasks/TASK.google-sso-email-domains-11-27-2026.md",
     "docs/tasks/TASK.monitor-https-11-27-2026.md",
-    "docs/tasks/TASK.monitor-login-screen-11-28-2026.md"
+    "docs/tasks/TASK.monitor-login-screen-11-28-2026.md",
+    "docs/tasks/TASK.monitor-registration-12-02-2026.md"
   ],
   "deps_out": [
     "README.md",
@@ -26,14 +31,14 @@
     "docs/acceptance/AC-20261127-07.md",
     "docs/requirements/API-CONTRACTS.md"
   ],
-  "summary": "Google ログインを使う HTTPS モニターの操作。証明書・クライアントの設定、個別・ドメイン別の許可、画面での再試行やログアウトを説明する。",
-  "source_sha256": "dd3fdcb1abd3febe8be39e5f8e9d22da8e39d0abd9ce05f97b2321a9c01be1ae",
-  "generated_at": "00076",
+  "summary": "HTTPS モニターの Google クライアント、利用者・ドメインの許可設定と、メール登録、認証アプリ、復旧、ログアウトの操作手順。",
+  "source_sha256": "73333001de50405dcd9384712ca70088c3bd50ef278a392467847dc23851af0b",
+  "generated_at": "00077",
   "review": {
-    "reviewed_at": "2026-11-28T15:08:00+00:00",
+    "reviewed_at": "2026-12-02T13:22:07+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "dd3fdcb1abd3febe8be39e5f8e9d22da8e39d0abd9ce05f97b2321a9c01be1ae",
-    "summary_sha256": "46988bcee7c339068ebaf0fbe0031d0c3937b2d7bdc01c3385287057fee68127",
-    "scope": "ログイン画面の操作と再試行に関する原文、要約、検収条件、リンクの照合。"
+    "source_sha256": "73333001de50405dcd9384712ca70088c3bd50ef278a392467847dc23851af0b",
+    "summary_sha256": "62312bfc6ecb8c1626a2742bce5fda7b1e6933abbace4315ba6a862c185bfa96",
+    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
   }
 }

@@ -30,6 +30,7 @@ from . import monitor_auth
 
 if TYPE_CHECKING:
     from .google_sso import GoogleSSO
+    from .monitor_factors import FactorStore
 
 MAX_RESPONSE_BYTES = 1024 * 1024
 MAX_HTML_BYTES = 256 * 1024
@@ -672,11 +673,15 @@ def _redirect(location: str, *cookies: str) -> tuple[int, dict, bytes]:
 
 
 def _auth_gate(auth: monitor_auth.MonitorAuth, method: str, path: str, query: dict[str, str],
-               headers: dict, port: int, read_csrf: Callable[[], str | None] | None
+               headers: dict, port: int, read_csrf: Callable[[], str | None] | None,
+               read_form: Callable[[], dict[str, str] | None] | None = None
                ) -> tuple[int, dict, bytes] | str:
     """認証済みならセッション、それ以外は公開可能な応答のみを返す。"""
     from .google_sso import GoogleLoginError, PENDING_TTL, SESSION_TTL
     from .monitor_auth_ui import render_auth_page
+    from .monitor_registration import route as registration_route
+    if path in ("/auth/login", "/auth/register", "/auth/mfa"):
+        return registration_route(auth, method, path, query, headers, port, read_form)
 
     canonical_host = f"127.0.0.1:{port}"
     origin = "https://" + canonical_host
@@ -705,6 +710,12 @@ def _auth_gate(auth: monitor_auth.MonitorAuth, method: str, path: str, query: di
         # state は照合時に消費される。並行して始めた次の試行の Cookie を
         # 古い応答で消さず、5分の期限または次回開始時の上書きに任せる。
         try:
+            if auth.factors is not None:
+                subject, expiry_unix, target = auth.provider.complete_identity(port, query, correlation)
+                if session:
+                    auth.provider.logout(session)
+                from .monitor_challenges import begin_factor
+                return begin_factor(auth, subject, expiry_unix, target, port)
             issued, target = auth.provider.complete(port, query, correlation)
         except GoogleLoginError as exc:
             result = urlencode({"state": exc.state, "next": monitor_auth.return_target(exc.return_to)})
@@ -741,8 +752,9 @@ def _auth_gate(auth: monitor_auth.MonitorAuth, method: str, path: str, query: di
 
 def _handle(runtime: Runtime, method: str, path: str, query: dict[str, str],
             headers: dict, port: int, auth: monitor_auth.MonitorAuth | None = None,
-            read_csrf: Callable[[], str | None] | None = None, *, scheme: str = "http") -> tuple[int, dict, bytes]:
-    if method not in ("GET", "HEAD") and not (auth and method == "POST" and path == "/auth/logout"):
+            read_csrf: Callable[[], str | None] | None = None,
+            read_form: Callable[[], dict[str, str] | None] | None = None, *, scheme: str = "http") -> tuple[int, dict, bytes]:
+    if method not in ("GET", "HEAD") and not (auth and method == "POST" and path in ("/auth/logout", "/auth/register", "/auth/mfa")):
         return _error(405, "method_not_allowed")
     host = next((name for name in ALLOWED_HOSTS if _matches_authority(headers.get("Host"), name, port, scheme)), None)
     if host is None:
@@ -759,7 +771,7 @@ def _handle(runtime: Runtime, method: str, path: str, query: dict[str, str],
     if auth is not None:
         if scheme != "https":
             return _error(403, "monitor_tls_required")
-        access = _auth_gate(auth, method, path, query, headers, port, read_csrf)
+        access = _auth_gate(auth, method, path, query, headers, port, read_csrf, read_form)
         if isinstance(access, tuple):
             return access
     matched = _match_route(path)
@@ -1169,6 +1181,25 @@ class _Handler(BaseHTTPRequestHandler):
         match = re.fullmatch(rb"csrf=([a-f0-9]{64})", body)
         return match[1].decode("ascii") if match else None
 
+    def _read_auth_form(self) -> dict[str, str] | None:
+        length = self.headers.get("Content-Length", "")
+        if (self.headers.get("Transfer-Encoding") is not None
+                or len(self.headers.get_all("Content-Length", [])) != 1
+                or self.headers.get_content_type() != "application/x-www-form-urlencoded"
+                or re.fullmatch(r"[0-9]{1,4}", length) is None or int(length) > 2048):
+            return None
+        body = self.rfile.read(int(length))
+        try:
+            pairs = parse_qsl(body.decode("utf-8"), keep_blank_values=True, strict_parsing=True)
+        except (ValueError, UnicodeDecodeError):
+            return None
+        form: dict[str, str] = {}
+        for key, value in pairs:
+            if key in form:
+                return None
+            form[key] = value
+        return form or None
+
     def _dispatch(self, method: str) -> None:
         runtime: Runtime = self.server.runtime  # type: ignore[attr-defined]
         port: int = self.server.server_address[1]  # type: ignore[attr-defined]
@@ -1185,7 +1216,7 @@ class _Handler(BaseHTTPRequestHandler):
             }
             status, headers, body = _handle(runtime, method, path, query,
                                             req_headers, port, self.server.auth, self._read_logout_csrf,
-                                            scheme=self.server.scheme)
+                                            self._read_auth_form, scheme=self.server.scheme)
         # Merge security headers with route headers so each header is
         # emitted exactly once.  Route-specific headers (e.g. the HTML CSP
         # with inline hashes) take precedence over the default CSP.
@@ -1230,7 +1261,7 @@ class _Server(ThreadingHTTPServer):
     allow_reuse_port = False
 
     def __init__(self, addr: tuple[str, int], runtime: Runtime, google_sso: GoogleSSO | None,
-                 tls_context: ssl.SSLContext | None) -> None:
+                 tls_context: ssl.SSLContext | None, factors: "FactorStore | None" = None) -> None:
         if google_sso is not None and tls_context is None:
             raise DataError("Google SSOにはHTTPSが必要です", "monitor_tls_required")
         if tls_context is not None and (tls_context.protocol != ssl.PROTOCOL_TLS_SERVER
@@ -1239,7 +1270,7 @@ class _Server(ThreadingHTTPServer):
         self.tls_context = tls_context
         self.scheme = "https" if tls_context is not None else "http"
         self.runtime = runtime
-        self.auth = monitor_auth.MonitorAuth(google_sso) if google_sso is not None else None
+        self.auth = monitor_auth.MonitorAuth(google_sso, factors) if google_sso is not None else None
         self._connection_slots = threading.BoundedSemaphore(MAX_MONITOR_CONNECTIONS)
         super().__init__(addr, _Handler)
 
@@ -1304,25 +1335,69 @@ def _parse_bind(bind: str) -> tuple[str, int]:
 
 def create_server(runtime: Runtime, bind: str = "127.0.0.1:8765", *,
                   google_sso: GoogleSSO | None = None,
-                  tls_context: ssl.SSLContext | None = None) -> _Server:
+                  tls_context: ssl.SSLContext | None = None,
+                  factors: "FactorStore | None" = None) -> _Server:
     """ローカル組み込み用。非SSOの既存fixtureはHTTPを利用できる。"""
     host, port = _parse_bind(bind)
-    return _Server((host, port), runtime, google_sso, tls_context)
+    return _Server((host, port), runtime, google_sso, tls_context, factors)
 
 
 def configured_server(runtime: Runtime, bind: str, *, cert: str | Path | None = None,
                       key: str | Path | None = None, allow_http_loopback: bool = False,
-                      google_sso: bool = False) -> _Server:
+                      google_sso: bool = False, mfa: bool = False) -> _Server:
     from .monitor_tls import server_context
 
     address = _parse_bind(bind)
     if google_sso and allow_http_loopback:
         raise DataError("Google SSOにはHTTPSが必要です", "monitor_tls_required")
+    if mfa and not google_sso:
+        raise DataError("MFAにはGoogle SSOが必要です", "monitor_mfa_requires_sso")
     provider = None
+    factors = None
     if google_sso:
         from .google_sso import GoogleSSO
         provider = GoogleSSO.from_env()
-    return _Server(address, runtime, provider, server_context(cert, key, allow_http_loopback=allow_http_loopback))
+        if mfa:
+            import sqlite3
+            try:
+                from .monitor_factors import FactorStore
+                import qrcode.image.svg
+                factors = FactorStore(_mfa_db_path(runtime), _mfa_key())
+            except ImportError:
+                raise DataError("追加認証には pip install '.[sso,mfa]' が必要です", "monitor_mfa_dependency_missing") from None
+            except (sqlite3.Error, OSError):
+                raise DataError("MFAデータベースを初期化できません", "monitor_mfa_init_failed") from None
+    return _Server(address, runtime, provider, server_context(cert, key, allow_http_loopback=allow_http_loopback), factors)
+
+
+def _mfa_db_path(runtime: Runtime) -> Path:
+    import os
+    raw = os.environ.get("AYM_MONITOR_MFA_DB", "")
+    if not raw:
+        raise DataError("MFAデータベースのパスが未設定です（AYM_MONITOR_MFA_DB）", "monitor_mfa_config_missing")
+    path = Path(raw)
+    if not path.is_absolute():
+        raise DataError("MFAデータベースは絶対パスで指定してください", "monitor_mfa_config_invalid")
+    path = path.resolve()
+    if path.is_relative_to(runtime.store.workspace) or path.is_relative_to(runtime.store.trusted_root):
+        raise DataError("MFAデータベースはワークスペースや信頼ルートの下に置けません", "monitor_mfa_config_invalid")
+    if not path.parent.is_dir():
+        raise DataError("MFAデータベースの親ディレクトリが存在しません", "monitor_mfa_config_invalid")
+    return path
+
+
+def _mfa_key() -> bytes:
+    import os
+    raw = os.environ.get("AYM_MONITOR_MFA_KEY", "")
+    if not raw:
+        raise DataError("MFA鍵が未設定です（AYM_MONITOR_MFA_KEY）", "monitor_mfa_config_missing")
+    from cryptography.fernet import Fernet
+    try:
+        key = raw.encode("ascii")
+        Fernet(key)
+    except (ValueError, TypeError):
+        raise DataError("MFA鍵が不正です", "monitor_mfa_config_invalid") from None
+    return key
 
 
 def serve(bind: str = "127.0.0.1:8765", runtime: Runtime | None = None, *,

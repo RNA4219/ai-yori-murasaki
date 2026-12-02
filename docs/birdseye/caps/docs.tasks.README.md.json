@@ -2,7 +2,7 @@
   "id": "docs/tasks/README.md",
   "role": "operations",
   "public_api": [],
-  "summary": "Task の運用と索引。モニターのログイン画面などの作業と対応する検収を引ける。",
+  "summary": "製品 Task の運用と一覧。モニターのメール登録や認証アプリの追加を含め、各作業と検収の対応を示す。",
   "deps_out": [
     "CHANGELOG.md",
     "HUB.codex.md",
@@ -46,6 +46,7 @@
     "docs/acceptance/AC-20261128-02.md",
     "docs/acceptance/AC-20261128-03.md",
     "docs/acceptance/AC-20261128-04.md",
+    "docs/acceptance/AC-20261202-01.md",
     "docs/acceptance/README.md",
     "docs/releases/README.md",
     "docs/tasks/TASK.agent-core-11-08-2026.md",
@@ -71,6 +72,7 @@
     "docs/tasks/TASK.monitor-index-11-23-2026.md",
     "docs/tasks/TASK.monitor-login-screen-11-28-2026.md",
     "docs/tasks/TASK.monitor-redesign-11-07-2026.md",
+    "docs/tasks/TASK.monitor-registration-12-02-2026.md",
     "docs/tasks/TASK.obsidian-issues-11-28-2026.md",
     "docs/tasks/TASK.offline-security-boundaries-11-28-2026.md",
     "docs/tasks/TASK.offline-tracker-drift-11-26-2026.md",
@@ -101,13 +103,13 @@
   ],
   "risks": [],
   "tests": [],
-  "source_sha256": "f17ad8f8ad7bb3534478d2dce094ef6f23c5cf79b2ad32adc84d517b58e66ae8",
-  "generated_at": "00076",
+  "source_sha256": "5d297a3e5a56f40d009fa8012610d4f3243327b2acfeccd18fedbe2fc5f6a541",
+  "generated_at": "00077",
   "review": {
-    "reviewed_at": "2026-11-28T15:08:00+00:00",
+    "reviewed_at": "2026-12-02T13:22:07+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "f17ad8f8ad7bb3534478d2dce094ef6f23c5cf79b2ad32adc84d517b58e66ae8",
-    "summary_sha256": "b0c13b4537de611695a27a5bc484e1bad167e46eb39db16d69aa5bcda91a6112",
-    "scope": "ログイン画面の操作と再試行に関する原文、要約、検収条件、リンクの照合。"
+    "source_sha256": "5d297a3e5a56f40d009fa8012610d4f3243327b2acfeccd18fedbe2fc5f6a541",
+    "summary_sha256": "1c11d94ee80662cc4f2ca0f5b07ad2bf8b9d7f3ad3e3f27955a150c36225391f",
+    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
   }
 }

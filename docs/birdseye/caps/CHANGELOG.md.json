@@ -2,7 +2,7 @@
   "id": "CHANGELOG.md",
   "role": "history",
   "public_api": [],
-  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。",
+  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。",
   "deps_out": [
     "docs/NOTION-IMPORT.md",
     "docs/SOURCES.md",
@@ -44,6 +44,7 @@
     "docs/acceptance/AC-20261128-02.md",
     "docs/acceptance/AC-20261128-03.md",
     "docs/acceptance/AC-20261128-04.md",
+    "docs/acceptance/AC-20261202-01.md",
     "docs/evidence/quality-integration-20261109/README.md",
     "docs/evidence/sources-light-ui-20261109/README.md",
     "docs/evidence/wazuh-live-20261108.md",
@@ -69,6 +70,7 @@
     "docs/tasks/TASK.monitor-index-11-23-2026.md",
     "docs/tasks/TASK.monitor-login-screen-11-28-2026.md",
     "docs/tasks/TASK.monitor-redesign-11-07-2026.md",
+    "docs/tasks/TASK.monitor-registration-12-02-2026.md",
     "docs/tasks/TASK.obsidian-issues-11-28-2026.md",
     "docs/tasks/TASK.offline-security-boundaries-11-28-2026.md",
     "docs/tasks/TASK.offline-tracker-drift-11-26-2026.md",
@@ -109,6 +111,7 @@
     "docs/tasks/TASK.monitor-https-11-27-2026.md",
     "docs/tasks/TASK.monitor-login-screen-11-28-2026.md",
     "docs/tasks/TASK.monitor-redesign-11-07-2026.md",
+    "docs/tasks/TASK.monitor-registration-12-02-2026.md",
     "docs/tasks/TASK.obsidian-issues-11-28-2026.md",
     "docs/tasks/TASK.offline-security-boundaries-11-28-2026.md",
     "docs/tasks/TASK.rsi-naming-11-06-2026.md",
@@ -122,13 +125,13 @@
     "tests/test_wazuh_live.py",
     "tests/test_wazuh_smoke.py"
   ],
-  "source_sha256": "9ac2922e74faa39de268a0fd477f4d294b3ad5d60cf18205c56992d8a0362dfc",
-  "generated_at": "00076",
+  "source_sha256": "9a507a34be4688d749b832adbdfdc68c0296a16d97e033cb3b31f3b258906e70",
+  "generated_at": "00077",
   "review": {
-    "reviewed_at": "2026-11-28T15:08:00+00:00",
+    "reviewed_at": "2026-12-02T13:22:07+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "9ac2922e74faa39de268a0fd477f4d294b3ad5d60cf18205c56992d8a0362dfc",
-    "summary_sha256": "9c9e144c5b03314f3a263be428d789cb87647645cd7636db907f08703eba28da",
-    "scope": "ログイン画面の操作と再試行に関する原文、要約、検収条件、リンクの照合。"
+    "source_sha256": "9a507a34be4688d749b832adbdfdc68c0296a16d97e033cb3b31f3b258906e70",
+    "summary_sha256": "24004c53ffe01b5f1ef3d490d37e8769749e72be0173c44a1d59e20a4fc9d4c7",
+    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
   }
 }

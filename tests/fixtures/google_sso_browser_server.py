@@ -58,8 +58,8 @@ class LocalGoogle(GoogleSSO):
         super().__init__(client_id, client_secret, allowed_subjects, allowed_email_domains=allowed_email_domains,
                          request_json=self.reply)
 
-    def begin(self, port: int, return_to: str = "/") -> tuple[str, str]:
-        url, correlation = super().begin(port, return_to)
+    def begin(self, port: int, return_to: str = "/", registration_email: str | None = None) -> tuple[str, str]:
+        url, correlation = super().begin(port, return_to, registration_email=registration_email)
         query = urlsplit(url).query
         params = dict(parse_qsl(query))
         assert urlsplit(url).hostname == "accounts.google.com"
@@ -137,6 +137,7 @@ class ChoiceHandler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", choices=("subject", "domain", "both"), default="subject")
+    parser.add_argument("--mfa", action="store_true")
     parser.add_argument("--stop-on-eof", action="store_true")
     args = parser.parse_args()
     with ExitStack() as stack:
@@ -156,9 +157,18 @@ def main():
                 os.environ["AYM_GOOGLE_ALLOWED_SUBJECTS"] = "fixture-member"
             if args.policy in ("domain", "both"):
                 os.environ["AYM_GOOGLE_ALLOWED_EMAIL_DOMAINS"] = DOMAIN
-            with patch("ai_yori_murasaki.google_sso.GoogleSSO", LocalGoogle):
-                monitor = stack.enter_context(configured_server(
-                    Runtime(Store(workspace, trusted)), "127.0.0.1:0", cert=tls.cert, key=tls.key, google_sso=True))
+            extra = {}
+            if args.mfa:
+                from cryptography.fernet import Fernet
+                extra = {"AYM_MONITOR_MFA_DB": str(root / "mfa.sqlite3"),
+                         "AYM_MONITOR_MFA_KEY": Fernet.generate_key().decode("ascii")}
+            with patch.dict(os.environ, extra):
+                with patch("ai_yori_murasaki.google_sso.GoogleSSO", LocalGoogle):
+                    stack.enter_context(patch("ai_yori_murasaki.monitor_registration.GOOGLE_FORM_ORIGIN",
+                                              origin))
+                    monitor = stack.enter_context(configured_server(
+                        Runtime(Store(workspace, trusted)), "127.0.0.1:0", cert=tls.cert, key=tls.key,
+                        google_sso=True, mfa=args.mfa))
         provider.google = monitor.auth.provider
         provider.google.origin = origin
         for server in (provider, monitor):

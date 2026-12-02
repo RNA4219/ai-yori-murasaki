@@ -164,6 +164,8 @@ def _build_parser() -> _Parser:
     m.add_argument("--google-sso", action="store_true",
                    help="Google ログインを必須にする。許可ドメインは AYM_GOOGLE_ALLOWED_EMAIL_DOMAINS で指定。"
                         "AYM_GOOGLE_ALLOWED_SUBJECTS も指定すると、両方の条件を満たす利用者だけを許可する。")
+    m.add_argument("--mfa", "--auth", dest="mfa", action="store_true",
+                   help="Google SSOに多要素認証を追加する。--google-sso と TLS が必要。")
 
     lab = sub.add_parser("lab").add_subparsers(dest="action", required=True)
     d = lab.add_parser("demo")
@@ -369,7 +371,8 @@ def _dispatch(args: argparse.Namespace, rt: Runtime) -> tuple[Any, Any, Any, int
     if group == "monitor" and action == "serve":
         from .server import configured_server
         server = configured_server(rt, args.bind, cert=args.tls_cert, key=args.tls_key,
-                                   allow_http_loopback=args.allow_http_loopback, google_sso=args.google_sso)
+                                   allow_http_loopback=args.allow_http_loopback, google_sso=args.google_sso,
+                                   mfa=args.mfa)
         try:
             host, port = server.server_address[:2]
             url = f"{server.scheme}://{host}:{port}"
