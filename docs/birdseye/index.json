@@ -1,5 +1,5 @@
 {
-  "generated_at": "00076",
+  "generated_at": "00077",
   "nodes": {
     "AGENTS.md": {
       "role": "policy",
@@ -15,8 +15,8 @@
     "CHANGELOG.md": {
       "role": "history",
       "caps": "docs/birdseye/caps/CHANGELOG.md.json",
-      "mtime": "00076",
-      "source_sha256": "9ac2922e74faa39de268a0fd477f4d294b3ad5d60cf18205c56992d8a0362dfc"
+      "mtime": "00077",
+      "source_sha256": "9a507a34be4688d749b832adbdfdc68c0296a16d97e033cb3b31f3b258906e70"
     },
     "CHECKLISTS.md": {
       "role": "checklist",
@@ -36,14 +36,14 @@
     "HUB.codex.md": {
       "role": "navigation",
       "caps": "docs/birdseye/caps/HUB.codex.md.json",
-      "mtime": "00076",
-      "source_sha256": "dcc00461fa210251a06ba6e83c6abd92cd4256e823e2a814abd86c7ec6fc44a7"
+      "mtime": "00077",
+      "source_sha256": "6041ce78d2ef950c42699d97cd3dace3ee53edf76f7419f75e5bac677ee635d8"
     },
     "README.md": {
       "role": "overview",
       "caps": "docs/birdseye/caps/README.md.json",
-      "mtime": "00072",
-      "source_sha256": "8af4adf98bf0240706f68ad0b8ec6b8f8544437b905431f6ec040cd9984e115e"
+      "mtime": "00077",
+      "source_sha256": "25791fe4e360de6ff06a739dc529cc9f9b52c916bfa498da0a41dc144e349a35"
     },
     "RUNBOOK.md": {
       "role": "operations",
@@ -70,8 +70,8 @@
     "docs/acceptance/INDEX.md": {
       "role": "navigation",
       "caps": "docs/birdseye/caps/docs.acceptance.INDEX.md.json",
-      "mtime": "00076",
-      "source_sha256": "54b106a76ed7be8a2a1024dd0528e184019fcfba14bd072e91899f35f03985ae"
+      "mtime": "00077",
+      "source_sha256": "ba0f5290991c4c2b56ce21a49e5784ed49d9d1234b881de6ffa1bbb84493e43e"
     },
     "docs/acceptance/README.md": {
       "role": "guide",
@@ -113,8 +113,8 @@
     "docs/tasks/README.md": {
       "role": "operations",
       "caps": "docs/birdseye/caps/docs.tasks.README.md.json",
-      "mtime": "00076",
-      "source_sha256": "f17ad8f8ad7bb3534478d2dce094ef6f23c5cf79b2ad32adc84d517b58e66ae8"
+      "mtime": "00077",
+      "source_sha256": "5d297a3e5a56f40d009fa8012610d4f3243327b2acfeccd18fedbe2fc5f6a541"
     },
     "docs/tasks/TASK.workflow-adoption-11-06-2026.md": {
       "role": "task",
@@ -818,8 +818,8 @@
     ".github/workflows/dual-view-validation.yml": {
       "role": "doc",
       "caps": "docs/birdseye/caps/.github.workflows.dual-view-validation.yml.json",
-      "mtime": "00070",
-      "source_sha256": "a02b0ee4ff425a8d8f74130b65fd73198b84cb13da804e84d1f1c6d8b9f78520"
+      "mtime": "00077",
+      "source_sha256": "352d23b3310b4cf9629fca9b22511eeba10e27f101adea68777a6f10e1da2ae4"
     },
     "docs/acceptance/AC-20261127-02.md": {
       "role": "doc",
@@ -872,8 +872,8 @@
     "docs/requirements/GOOGLE-MONITOR-SSO.md": {
       "role": "doc",
       "caps": "docs/birdseye/caps/docs.requirements.GOOGLE-MONITOR-SSO.md.json",
-      "mtime": "00076",
-      "source_sha256": "dd3fdcb1abd3febe8be39e5f8e9d22da8e39d0abd9ce05f97b2321a9c01be1ae"
+      "mtime": "00077",
+      "source_sha256": "73333001de50405dcd9384712ca70088c3bd50ef278a392467847dc23851af0b"
     },
     "docs/tasks/TASK.google-monitor-sso-11-27-2026.md": {
       "role": "doc",
@@ -964,6 +964,18 @@
       "caps": "docs/birdseye/caps/docs.tasks.TASK.monitor-login-screen-11-28-2026.md.json",
       "mtime": "00076",
       "source_sha256": "21bec08e5bd61803c86436b4d32403b412c1ce35225caa917a95bc89bc0a0df2"
+    },
+    "docs/acceptance/AC-20261202-01.md": {
+      "role": "doc",
+      "caps": "docs/birdseye/caps/docs.acceptance.AC-20261202-01.md.json",
+      "mtime": "00077",
+      "source_sha256": "6c493bf7fbe19444836f8dcd5fa4e226d51727ce832836358984337c23153ddf"
+    },
+    "docs/tasks/TASK.monitor-registration-12-02-2026.md": {
+      "role": "doc",
+      "caps": "docs/birdseye/caps/docs.tasks.TASK.monitor-registration-12-02-2026.md.json",
+      "mtime": "00077",
+      "source_sha256": "f4e2cc8f6bcc628a4fe6bd442e231455ea6cba34efb134bd464aec0f4b4becf1"
     }
   },
   "edges": [
@@ -3837,6 +3849,54 @@
     ],
     [
       "docs/tasks/TASK.monitor-login-screen-11-28-2026.md",
+      "docs/requirements/GOOGLE-MONITOR-SSO.md"
+    ],
+    [
+      "CHANGELOG.md",
+      "docs/acceptance/AC-20261202-01.md"
+    ],
+    [
+      "CHANGELOG.md",
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md"
+    ],
+    [
+      "HUB.codex.md",
+      "docs/acceptance/AC-20261202-01.md"
+    ],
+    [
+      "docs/acceptance/AC-20261202-01.md",
+      "docs/requirements/GOOGLE-MONITOR-SSO.md"
+    ],
+    [
+      "docs/acceptance/AC-20261202-01.md",
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md"
+    ],
+    [
+      "docs/acceptance/INDEX.md",
+      "docs/acceptance/AC-20261202-01.md"
+    ],
+    [
+      "docs/acceptance/INDEX.md",
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md"
+    ],
+    [
+      "docs/tasks/README.md",
+      "docs/acceptance/AC-20261202-01.md"
+    ],
+    [
+      "docs/tasks/README.md",
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md"
+    ],
+    [
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md",
+      "CHANGELOG.md"
+    ],
+    [
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md",
+      "docs/acceptance/AC-20261202-01.md"
+    ],
+    [
+      "docs/tasks/TASK.monitor-registration-12-02-2026.md",
       "docs/requirements/GOOGLE-MONITOR-SSO.md"
     ]
   ]

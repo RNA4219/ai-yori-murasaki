@@ -1,0 +1,31 @@
+{
+  "id": "docs/tasks/TASK.monitor-registration-12-02-2026.md",
+  "role": "doc",
+  "public_api": [],
+  "summary": "Google の利用者・ドメイン許可を引き継ぎ、モニターにメール登録、認証アプリ、復旧コードの保存と再入力を追加する作業。",
+  "deps_out": [
+    "CHANGELOG.md",
+    "docs/acceptance/AC-20261202-01.md",
+    "docs/requirements/GOOGLE-MONITOR-SSO.md"
+  ],
+  "deps_in": [
+    "CHANGELOG.md",
+    "docs/acceptance/AC-20261202-01.md",
+    "docs/acceptance/INDEX.md",
+    "docs/tasks/README.md"
+  ],
+  "risks": [],
+  "tests": [
+    "tests/browser/monitor-registration.browser.mjs",
+    "tests/test_monitor_factors.py"
+  ],
+  "source_sha256": "f4e2cc8f6bcc628a4fe6bd442e231455ea6cba34efb134bd464aec0f4b4becf1",
+  "generated_at": "00077",
+  "review": {
+    "reviewed_at": "2026-12-02T13:22:07+00:00",
+    "reviewed_by": "Codex",
+    "source_sha256": "f4e2cc8f6bcc628a4fe6bd442e231455ea6cba34efb134bd464aec0f4b4becf1",
+    "summary_sha256": "44ebef27701545449d62c7e34e15d3164dccf37feac3f8cded34f127eed1f61b",
+    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
+  }
+}

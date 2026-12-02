@@ -105,8 +105,8 @@ class FederatedLoginTests(unittest.TestCase):
                   "nonce": self.params["nonce"], "iat": now, "exp": now + 7200, **self.claim_changes}
         return {"id_token": self.key.sign(claims), "access_token": "unused"}
 
-    def begin(self, target="/decision?view=blue", *, email_scope=False):
-        url, self.cookie = self.backend.begin(8123, target)
+    def begin(self, target="/decision?view=blue", *, email_scope=False, registration_email=None):
+        url, self.cookie = self.backend.begin(8123, target, registration_email=registration_email)
         parts = urlsplit(url)
         self.assertEqual((parts.scheme, parts.netloc, parts.path),
                          ("https", "accounts.google.com", "/o/oauth2/v2/auth"))
@@ -203,6 +203,30 @@ class FederatedLoginTests(unittest.TestCase):
         self.now += sso.PENDING_TTL
         with self.assertRaises(sso.GoogleLoginError):
             self.complete()
+
+    def test_subject_allowlist_email_scope_and_identity_completion(self):
+        self.claim_changes = {"email": "member@studio.example", "email_verified": True}
+        self.begin(email_scope=True, registration_email="member@studio.example")
+        self.assertEqual(self.params["login_hint"], "member@studio.example")
+        self.assertEqual(self.params["scope"], "openid email")
+        subject, expiry, target = self.backend.complete_identity(8123, {"code": "test-code", "state": self.params["state"], "next": "/ignored"}, self.cookie)
+        self.assertEqual(subject, "allowed")
+        self.assertEqual(target, "/decision?view=blue")
+        self.assertFalse(self.backend.authenticated(self.cookie))
+        self.assertFalse(self.backend.authenticated(subject))
+        session = self.backend.issue_session(expiry)
+        self.assertTrue(self.backend.authenticated(session))
+
+    def test_subject_allowlist_rejects_mismatched_or_unverified_email(self):
+        for change in ({"email": "other@studio.example", "email_verified": True}, {"email": "member@studio.example", "email_verified": False}):
+            self.claim_changes = change
+            with self.subTest(change=change):
+                self.begin(email_scope=True, registration_email="member@studio.example")
+                with self.assertRaises(sso.GoogleLoginError):
+                    self.complete()
+        self.claim_changes = {"email": "member@studio.example", "email_verified": True}
+        self.begin(email_scope=True, registration_email="member@studio.example")
+        self.assertTrue(self.backend.authenticated(self.complete()[0]))
 
     def test_cancel_correlates_browser_and_port_and_consumes_state(self):
         state = self.begin()

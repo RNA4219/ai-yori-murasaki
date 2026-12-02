@@ -2,7 +2,7 @@
   "id": "README.md",
   "role": "overview",
   "public_api": [],
-  "summary": "製品の起動と操作の入口。Notion CSV と Obsidian ノートの課題、参照資料、HTTPS のモニターや構成図の手順を案内する。",
+  "summary": "製品の起動と操作の入口。Notion CSV と Obsidian ノートの課題、参照資料、HTTPS のモニターや構成図の手順を案内する。メール登録と認証アプリの利用手順も案内する。",
   "deps_out": [
     "BLUEPRINT.md",
     "CHANGELOG.md",
@@ -56,13 +56,13 @@
     "tests/test_wazuh_live.py",
     "tests/test_wazuh_smoke.py"
   ],
-  "source_sha256": "8af4adf98bf0240706f68ad0b8ec6b8f8544437b905431f6ec040cd9984e115e",
-  "generated_at": "00072",
+  "source_sha256": "25791fe4e360de6ff06a739dc529cc9f9b52c916bfa498da0a41dc144e349a35",
+  "generated_at": "00077",
   "review": {
-    "reviewed_at": "2026-11-28T06:43:32+00:00",
+    "reviewed_at": "2026-12-02T13:22:07+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "8af4adf98bf0240706f68ad0b8ec6b8f8544437b905431f6ec040cd9984e115e",
-    "summary_sha256": "251b82ba898ba11c3d3b8e46ebea5c8d86db808e2c45f9d24c96fae7127a0ea0",
-    "scope": "Obsidian 課題取り込みの操作・契約・検収の原文、要約、関連リンクを照合。"
+    "source_sha256": "25791fe4e360de6ff06a739dc529cc9f9b52c916bfa498da0a41dc144e349a35",
+    "summary_sha256": "7891f93dd05f50b1c621b927fa84dea3ddc0831e8a8a2ce4298fd97a21acf844",
+    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
   }
 }

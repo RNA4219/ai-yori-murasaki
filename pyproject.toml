@@ -14,6 +14,7 @@ dependencies = ["jsonschema==4.26.0", "jsonschema-rs==0.61.2", "ijson==3.6.0", "
 [project.optional-dependencies]
 mcp = ["mcp==2.3.0"]
 sso = ["google-auth==2.63.1"]
+mfa = ["cryptography>=44", "pyotp==2.9.0", "qrcode==8.2"]
 
 [project.scripts]
 aym = "ai_yori_murasaki.cli:main"

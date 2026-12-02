@@ -83,6 +83,18 @@ def _env_list(name: str) -> list[str]:
     return [] if value is None else [item.strip() for item in value.split(",")]
 
 
+def normalize_email(raw: object) -> str:
+    """前後の空白を取り除き、ローカル部を保持したまま DNS 部を小文字へ正規化する。"""
+    value = raw.strip() if isinstance(raw, str) else ""
+    if not value or len(value) > 254 or not value.isascii() or value.count("@") != 1:
+        raise ValueError("invalid email")
+    local, host = value.split("@")
+    domain = _domain(host)
+    if domain is None or not local or not local.isprintable() or any(char.isspace() for char in local):
+        raise ValueError("invalid email")
+    return f"{local}@{domain}"
+
+
 @dataclass(frozen=True, repr=False)
 class _Attempt:
     expires: float
@@ -91,6 +103,7 @@ class _Attempt:
     nonce: str
     port: int
     return_to: str
+    email: str | None = None
 
 
 class GoogleSSO:
@@ -135,13 +148,19 @@ class GoogleSSO:
                    _env_list("AYM_GOOGLE_ALLOWED_SUBJECTS"),
                    allowed_email_domains=_env_list("AYM_GOOGLE_ALLOWED_EMAIL_DOMAINS"))
 
+    @property
+    def domain_restricted(self) -> bool:
+        """設定済みのメールドメイン許可リストで制限しているか。"""
+        return bool(self._domains)
+
     def _prune(self, now: float) -> None:
         for key in [key for key, item in self._attempts.items() if item.expires <= now]:
             del self._attempts[key]
         for key in [key for key, expiry in self._sessions.items() if expiry <= now]:
             del self._sessions[key]
 
-    def begin(self, port: int, return_to: str = "/") -> tuple[str, str]:
+    def begin(self, port: int, return_to: str = "/", registration_email: str | None = None) -> tuple[str, str]:
+        email = None if registration_email is None else normalize_email(registration_email)
         state = secrets.token_urlsafe(32)
         with self._lock:
             now = self._clock()
@@ -149,15 +168,17 @@ class GoogleSSO:
             if len(self._attempts) >= _MAX_PENDING:
                 raise GoogleLoginError("unavailable")
             attempt = _Attempt(now + PENDING_TTL, secrets.token_urlsafe(32), secrets.token_urlsafe(48),
-                               secrets.token_urlsafe(32), port, _return_path(return_to))
+                               secrets.token_urlsafe(32), port, _return_path(return_to), email)
             self._attempts[state] = attempt
         digest = hashlib.sha256(attempt.verifier.encode("ascii")).digest()
-        scope = "openid email" if self._domains else "openid profile"
+        scope = "openid email" if (self._domains or email) else "openid profile"
         params = {"response_type": "code", "scope": scope, "prompt": "select_account",
                   "client_id": self._client_id,
                   "redirect_uri": _callback(port), "state": state, "nonce": attempt.nonce,
                   "code_challenge": base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii"),
                   "code_challenge_method": "S256"}
+        if email:
+            params["login_hint"] = email
         return _AUTH_URL + "?" + urlencode(params), attempt.browser
 
     def _allows_identity(self, claims: dict) -> bool:
@@ -179,7 +200,7 @@ class GoogleSSO:
             return domain == "gmail.com"
         return _domain(claims["hd"]) == domain
 
-    def _exchange(self, code: str, attempt: _Attempt) -> float:
+    def _exchange(self, code: str, attempt: _Attempt) -> tuple[str, float]:
         data = urlencode({"grant_type": "authorization_code", "code": code,
                           "client_id": self._client_id, "client_secret": self._client_secret,
                           "redirect_uri": _callback(attempt.port), "code_verifier": attempt.verifier})
@@ -200,16 +221,22 @@ class GoogleSSO:
             claims = self._jwt.decode(token, certs=certs, audience=self._client_id)
             nonce = claims.get("nonce")
             expiry = claims["exp"]
+            subject = claims.get("sub")
             if (claims.get("iss") not in _ISSUERS or claims.get("azp", self._client_id) != self._client_id
                     or not isinstance(nonce, str) or not hmac.compare_digest(nonce, attempt.nonce)
                     or not self._allows_identity(claims)
                     or type(expiry) is not int or type(claims["iat"]) is not int or expiry <= time.time()):
                 raise ValueError
+            if attempt.email is not None:
+                email = claims.get("email")
+                if (claims.get("email_verified") is not True or not isinstance(email, str)
+                        or normalize_email(email) != attempt.email):
+                    raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
             raise GoogleLoginError("denied", attempt.return_to) from None
-        return expiry
+        return subject, expiry
 
-    def complete(self, port: int, query: dict[str, str], correlation: str | None) -> tuple[str, str]:
+    def complete_identity(self, port: int, query: dict[str, str], correlation: str | None) -> tuple[str, float, str]:
         state = query.get("state", "")
         with self._lock:
             self._prune(self._clock())
@@ -224,18 +251,31 @@ class GoogleSSO:
         code = query.get("code", "")
         if not code or len(code) > 4096 or query.get("iss", _ISSUERS[1]) not in _ISSUERS:
             raise GoogleLoginError("denied", attempt.return_to)
-        expiry = self._exchange(code, attempt)
+        subject, expiry = self._exchange(code, attempt)
+        if self._clock() >= attempt.expires:
+            raise GoogleLoginError("unavailable", attempt.return_to)
+        return subject, expiry, attempt.return_to
+
+    def issue_session(self, expiry_unix: float) -> str:
         with self._lock:
             now = self._clock()
             self._prune(now)
-            if now >= attempt.expires or len(self._sessions) >= _MAX_SESSIONS:
-                raise GoogleLoginError("unavailable", attempt.return_to)
-            remaining = expiry - time.time()
+            if len(self._sessions) >= _MAX_SESSIONS:
+                raise GoogleLoginError("unavailable")
+            remaining = expiry_unix - time.time()
             if remaining <= 0:
-                raise GoogleLoginError("denied", attempt.return_to)
+                raise GoogleLoginError("denied")
             session = secrets.token_urlsafe(32)
             self._sessions[session] = now + min(SESSION_TTL, remaining)
-        return session, attempt.return_to
+        return session
+
+    def complete(self, port: int, query: dict[str, str], correlation: str | None) -> tuple[str, str]:
+        _, expiry, target = self.complete_identity(port, query, correlation)
+        try:
+            session = self.issue_session(expiry)
+        except GoogleLoginError as exc:
+            raise GoogleLoginError(exc.state, target) from None
+        return session, target
 
     def authenticated(self, token: str | None) -> bool:
         with self._lock:

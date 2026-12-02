@@ -2,7 +2,7 @@
   "id": "docs/acceptance/INDEX.md",
   "role": "navigation",
   "public_api": [],
-  "summary": "技術検収の索引。Google ログイン画面の表示や再試行、キーボード操作を含む各 Task の検収結果を引ける。",
+  "summary": "製品の技術検収の索引。モニターのメール登録、認証アプリ、復旧に対応する Task と検収を引ける。",
   "deps_out": [
     "docs/acceptance/AC-20261106-01.md",
     "docs/acceptance/AC-20261106-02.md",
@@ -43,6 +43,7 @@
     "docs/acceptance/AC-20261128-02.md",
     "docs/acceptance/AC-20261128-03.md",
     "docs/acceptance/AC-20261128-04.md",
+    "docs/acceptance/AC-20261202-01.md",
     "docs/releases/RA-20261126-01.md",
     "docs/releases/RA-20261126-02.md",
     "docs/releases/RA-20261127-01.md",
@@ -70,6 +71,7 @@
     "docs/tasks/TASK.monitor-index-11-23-2026.md",
     "docs/tasks/TASK.monitor-login-screen-11-28-2026.md",
     "docs/tasks/TASK.monitor-redesign-11-07-2026.md",
+    "docs/tasks/TASK.monitor-registration-12-02-2026.md",
     "docs/tasks/TASK.obsidian-issues-11-28-2026.md",
     "docs/tasks/TASK.offline-security-boundaries-11-28-2026.md",
     "docs/tasks/TASK.offline-tracker-drift-11-26-2026.md",
@@ -96,13 +98,13 @@
   ],
   "risks": [],
   "tests": [],
-  "source_sha256": "54b106a76ed7be8a2a1024dd0528e184019fcfba14bd072e91899f35f03985ae",
-  "generated_at": "00076",
+  "source_sha256": "ba0f5290991c4c2b56ce21a49e5784ed49d9d1234b881de6ffa1bbb84493e43e",
+  "generated_at": "00077",
   "review": {
-    "reviewed_at": "2026-11-28T15:08:00+00:00",
+    "reviewed_at": "2026-12-02T13:22:07+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "54b106a76ed7be8a2a1024dd0528e184019fcfba14bd072e91899f35f03985ae",
-    "summary_sha256": "8e7197a3220ccee439ff02f9d89373681fd0a49695d41dfba58b00a41ad67355",
-    "scope": "ログイン画面の操作と再試行に関する原文、要約、検収条件、リンクの照合。"
+    "source_sha256": "ba0f5290991c4c2b56ce21a49e5784ed49d9d1234b881de6ffa1bbb84493e43e",
+    "summary_sha256": "ae8c73ba50fa58d283a6cd343c3bf5c1f47b23eabe4e21bcff9f28867ff81290",
+    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
   }
 }

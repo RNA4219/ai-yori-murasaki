@@ -28,11 +28,12 @@ async function exercise(browser, {monitor, provider}, width, policy) {
     const title = main.getByRole('heading', {level:1, name:message, exact:true});
     await title.waitFor();
     const blocks = (await main.locator('p, h1, a').allTextContents()).map(text => text.trim());
-    assert.equal(blocks.length, 4, 'ブランド、見出し、案内、ログイン操作の順に並ぶ');
+    assert.equal(blocks.length, 5, 'ブランド、見出し、案内、ログイン操作、追加リンクの順に並ぶ');
     assert.ok(blocks[0].endsWith('AI YORI MURASAKI'));
     assert.equal(blocks[1], message);
     assert.ok(blocks[2].length > 0);
     assert.equal(blocks[3], 'Google でログイン');
+    assert.equal(blocks[4], message === 'このアカウントでは利用できません' ? '別のメールアドレスで新規登録' : '新規登録');
     const card = await main.boundingBox();
     const viewport = page.viewportSize();
     assert.ok(card.width <= 441 && card.x >= 12, 'カード幅と左右の余白');

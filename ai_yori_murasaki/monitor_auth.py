@@ -4,11 +4,14 @@ from __future__ import annotations
 import hmac
 import re
 import secrets
+import threading
 from urllib.parse import parse_qsl, urlencode
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .google_sso import GoogleSSO
+    from .monitor_factors import FactorStore
+    from .monitor_challenges import Challenge
 
 
 PAGES = {"/", "/decision", "/architecture", "/intake"}
@@ -62,8 +65,11 @@ def cookie(name: str, value: str, path: str, max_age: int) -> str:
 
 
 class MonitorAuth:
-    def __init__(self, provider: GoogleSSO) -> None:
+    def __init__(self, provider: GoogleSSO, factors: "FactorStore | None" = None) -> None:
         self.provider = provider
+        self.factors = factors
+        self.challenges: dict[str, Challenge] = {}
+        self.challenge_lock = threading.Lock()
         self.key = secrets.token_bytes(32)
 
     def for_session(self, session: str) -> str:

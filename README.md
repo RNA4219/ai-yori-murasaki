@@ -56,6 +56,8 @@ Notion の CSV や Obsidian ノートのチェックボックスを案件の課�
 
 ## 判断の画面とモニター（2画面）
 
+初めて使う人は「新規登録」からメールアドレスを入力して Google で本人確認する。認証アプリも使う場合は、管理者が `--google-sso --mfa` を指定する。[登録・認証アプリ・復旧の手順](docs/requirements/GOOGLE-MONITOR-SSO.md#メールで新規登録する)
+
 Google ログインを必須にする場合は、クライアントと許可するアカウントまたはメールドメイン（併用可）を設定し、`aym monitor serve --google-sso` で起動します。モニター、判断の画面、システム構成図、案件受付の4画面と、それぞれが読むデータや配信ファイルが対象です。[Google SSO の設定と個人・ドメイン別の許可例](docs/requirements/GOOGLE-MONITOR-SSO.md)
 
 モニターの起動には PEM 形式のサーバー証明書と秘密鍵が必要です。同じ HTTPS サーバーで次の2画面を開けます。[証明書の指定と起動方法](docs/PRODUCT-GUIDE.md#モニターのhttps起動)
