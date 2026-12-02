@@ -1,5 +1,5 @@
 {
-  "generated_at": "00078",
+  "generated_at": "00079",
   "nodes": {
     "AGENTS.md": {
       "role": "policy",
@@ -15,8 +15,8 @@
     "CHANGELOG.md": {
       "role": "history",
       "caps": "docs/birdseye/caps/CHANGELOG.md.json",
-      "mtime": "00078",
-      "source_sha256": "a48878fbbf0ac2bff2899996b5f8373d101853323ddc347fdac8ff57b8eb271e"
+      "mtime": "00079",
+      "source_sha256": "597ba1b66b3f99feb0d8abeb6ec04978b1a56b0af1175849e991df097443730c"
     },
     "CHECKLISTS.md": {
       "role": "checklist",
@@ -436,8 +436,8 @@
     "THIRD_PARTY_NOTICES.md": {
       "role": "doc",
       "caps": "docs/birdseye/caps/THIRD_PARTY_NOTICES.md.json",
-      "mtime": "00070",
-      "source_sha256": "48380049a6d48c1ca8b2b451d18e2ea3152d5b1669467b13d0e6f679b1802621"
+      "mtime": "00079",
+      "source_sha256": "601e23ba5338e7beaafe2de8d76fb83550e76b34a291d06f7d752e85c8af3410"
     },
     "docs/acceptance/AC-20261108-02.md": {
       "role": "doc",
@@ -818,8 +818,8 @@
     ".github/workflows/dual-view-validation.yml": {
       "role": "doc",
       "caps": "docs/birdseye/caps/.github.workflows.dual-view-validation.yml.json",
-      "mtime": "00077",
-      "source_sha256": "352d23b3310b4cf9629fca9b22511eeba10e27f101adea68777a6f10e1da2ae4"
+      "mtime": "00079",
+      "source_sha256": "29ccefca599db743e342db82efbcb254e75f55cb2435b247b9426b0c6ddea158"
     },
     "docs/acceptance/AC-20261127-02.md": {
       "role": "doc",
@@ -968,14 +968,14 @@
     "docs/acceptance/AC-20261202-01.md": {
       "role": "doc",
       "caps": "docs/birdseye/caps/docs.acceptance.AC-20261202-01.md.json",
-      "mtime": "00078",
-      "source_sha256": "734281c284cc5a0d54f664b530a03d583f8d4edce3006df74fdd656fd9f547bd"
+      "mtime": "00079",
+      "source_sha256": "3e73ba1ff61ebc991e98d3497516e24dec59bcf5932d8c24644b8439a2a6cd66"
     },
     "docs/tasks/TASK.monitor-registration-12-02-2026.md": {
       "role": "doc",
       "caps": "docs/birdseye/caps/docs.tasks.TASK.monitor-registration-12-02-2026.md.json",
-      "mtime": "00078",
-      "source_sha256": "f1a88dd65bc1a2a57a9e3004a27e48172ec8261ad548621fa268f406664b634c"
+      "mtime": "00079",
+      "source_sha256": "01b75f273dc9bf593a15d02889f2be7e9f8196349ee7084f012587370f046521"
     }
   },
   "edges": [

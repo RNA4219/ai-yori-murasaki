@@ -32,6 +32,8 @@ Google SSO の任意依存 `google-auth==2.63.1` は Apache License 2.0 で配�
 
 案件受付には PyO3 0.29.3 と rusqlite 0.41.1 を使用する。登録・連結・検索には、ネイティブ拡張に同梱した SQLite 3.54.1（libsqlite3-sys 0.39.1）を使う。依存の版は[Cargo.lock](rust/intake/Cargo.lock)に固定している。[ネイティブ拡張のライセンス文](rust/intake/THIRD_PARTY_LICENSES.txt)をwheelとsdistに同梱する。
 
+モニターのメール登録・追加認証にもPyO3を使用する。保存済みのFernet暗号文の読み書きにはfernetのRustCryptoバックエンドを使用する。[依存の版](rust/monitor-auth/Cargo.lock)と[再配布するライセンス文](rust/monitor-auth/THIRD_PARTY_LICENSES.txt)を参照。
+
 構成図のローカルYAML読み込みに js-yaml 4.3.2（MIT）を使用する。配布されたESモジュールとライセンス原文を `ai_yori_murasaki/web/architecture/` に同梱する。[js-yaml](https://github.com/nodeca/js-yaml)
 
 - wheel / sdist いずれにも本書（THIRD_PARTY_NOTICES.md）と LICENSE を同梱する。

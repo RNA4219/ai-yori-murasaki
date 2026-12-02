@@ -14,6 +14,8 @@ Keep a Changelog の区分で管理する。記録には既存最大番号 +1 �
 
 ### Changed
 
+- 0059 — 2026-12-03。モニターのメール登録と追加認証をRustに移した。既存の認証アプリ・復旧コードとSQLiteの保存形式を引き継ぐ。[Task 20261202-01](docs/tasks/TASK.monitor-registration-12-02-2026.md)・[検収](docs/acceptance/AC-20261202-01.md)
+
 - 0058 — 2026-12-03。ローカルのテスト用アカウント選択画面で、5件のアカウントにはメールアドレスを表示し、「キャンセル」と「一時エラー」は専用の操作欄に分けた。[Task 20261202-01](docs/tasks/TASK.monitor-registration-12-02-2026.md)・[検収](docs/acceptance/AC-20261202-01.md)
 
 - 0057 — 2026-12-02。モニターにメールアドレスから始める新規登録を追加した。管理者が追加認証を有効にすると、Google での本人確認後に認証アプリを登録できる。復旧コードは10個をまとめて保存できる。[Task 20261202-01](docs/tasks/TASK.monitor-registration-12-02-2026.md)・[検収](docs/acceptance/AC-20261202-01.md)

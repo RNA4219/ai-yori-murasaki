@@ -28,7 +28,6 @@ _MAX_PENDING = 256
 _MAX_SESSIONS = 1024
 _MAX_RESPONSE = 64 * 1024
 _SUBJECT = re.compile(r"[A-Za-z0-9._:-]{1,255}")
-_DNS_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
 
 
 class GoogleLoginError(Exception):
@@ -70,12 +69,8 @@ def _callback(port: int) -> str:
 
 
 def _domain(value: object) -> str | None:
-    if not isinstance(value, str) or len(value) > 253 or not value.isascii():
-        return None
-    labels = value.split(".")
-    if len(labels) < 2 or labels[-1].isdigit() or not all(_DNS_LABEL.fullmatch(label) for label in labels):
-        return None
-    return value.lower()
+    from ._monitor_auth import normalize_domain
+    return normalize_domain(value) if isinstance(value, str) and value.isascii() else None
 
 
 def _env_list(name: str) -> list[str]:
@@ -85,14 +80,8 @@ def _env_list(name: str) -> list[str]:
 
 def normalize_email(raw: object) -> str:
     """前後の空白を取り除き、ローカル部を保持したまま DNS 部を小文字へ正規化する。"""
-    value = raw.strip() if isinstance(raw, str) else ""
-    if not value or len(value) > 254 or not value.isascii() or value.count("@") != 1:
-        raise ValueError("invalid email")
-    local, host = value.split("@")
-    domain = _domain(host)
-    if domain is None or not local or not local.isprintable() or any(char.isspace() for char in local):
-        raise ValueError("invalid email")
-    return f"{local}@{domain}"
+    from ._monitor_auth import normalize_email as native_email
+    return native_email(raw if isinstance(raw, str) else "")
 
 
 @dataclass(frozen=True, repr=False)
@@ -229,8 +218,8 @@ class GoogleSSO:
                 raise ValueError
             if attempt.email is not None:
                 email = claims.get("email")
-                if (claims.get("email_verified") is not True or not isinstance(email, str)
-                        or normalize_email(email) != attempt.email):
+                from ._monitor_auth import registration_matches
+                if not isinstance(email, str) or not registration_matches(attempt.email, email, claims.get("email_verified") is True):
                     raise ValueError
         except (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
             raise GoogleLoginError("denied", attempt.return_to) from None
