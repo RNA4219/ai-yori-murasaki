@@ -16,14 +16,14 @@
   "deps_out": [
     "docs/acceptance/AC-20261123-04.md"
   ],
-  "summary": "台帳検証と10万案件の一覧の要件。Rustによる形式検証、50件単位の表示と検証条件を記録する。定期更新する一覧と案件詳細の索引読み取りをRustへ移した。",
-  "source_sha256": "da1499aed74237c0a3526a54e33cdbadb7083ec524f52f4a0b6ad43ecbd7b7b2",
-  "generated_at": "00080",
+  "summary": "台帳検証と10万案件の一覧の要件。Rustによる形式検証、50件単位の表示と検証条件を記録する。定期更新する一覧と案件詳細の索引読み取りをRustへ移した。索引の有無に対応し、案件一覧の行とHTTP本文をRustで整形する。",
+  "source_sha256": "2326ae10f0033c5b7d5978fe79157e335c93014b9a32a66b2d77bc3d3d1361a0",
+  "generated_at": "00081",
   "review": {
-    "reviewed_at": "2026-12-02T17:51:30+00:00",
+    "reviewed_at": "2026-12-02T18:42:17+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "da1499aed74237c0a3526a54e33cdbadb7083ec524f52f4a0b6ad43ecbd7b7b2",
-    "summary_sha256": "758c59e671ea3c811cc832f6b723c5e76ee693f353806729eb7edd61d554cb5e",
-    "scope": "案件一覧と詳細の索引、画面検証、計測範囲を原文と照合。"
+    "source_sha256": "2326ae10f0033c5b7d5978fe79157e335c93014b9a32a66b2d77bc3d3d1361a0",
+    "summary_sha256": "aba26a4814b8b5959a0f1c92cb92710c9cfab2f499594efadc1138928ad1f1fb",
+    "scope": "一覧のJSON整形、運用者とBlueの公開項目、照合条件を原文と確認。"
   }
 }

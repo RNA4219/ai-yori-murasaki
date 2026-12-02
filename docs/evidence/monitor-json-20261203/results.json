@@ -1,0 +1,40 @@
+{
+  "http_response_sha256_on_both_revisions": {
+    "live-store-blue-1": "sha256:57d8dd02dd8f9480c8647f991ba536b28085df6adab7759bc79c6b559146b908",
+    "live-store-blue-999": "sha256:57d8dd02dd8f9480c8647f991ba536b28085df6adab7759bc79c6b559146b908",
+    "live-store-blue-unpaged": "sha256:71e253c2238d769ac06111066b84fd1771e73b014d3f3a584b86154471d769d2",
+    "live-store-operator-1": "sha256:94539d3310e8ab3df98c0b5d8f4ccc4e88822ec26dd42a828b3207f1c732b911",
+    "live-store-operator-999": "sha256:94539d3310e8ab3df98c0b5d8f4ccc4e88822ec26dd42a828b3207f1c732b911",
+    "live-store-operator-unpaged": "sha256:27fcde47f96645fc53d2757e8f9394f45e0440927c1195a9b4b574f569ccc2d2",
+    "qa-store-blue-1": "sha256:3718fe88f293c5fd40edc6b2140aa0de30bc58b27c3264e9f613f06835db6edf",
+    "qa-store-blue-999": "sha256:3718fe88f293c5fd40edc6b2140aa0de30bc58b27c3264e9f613f06835db6edf",
+    "qa-store-blue-unpaged": "sha256:71e253c2238d769ac06111066b84fd1771e73b014d3f3a584b86154471d769d2",
+    "qa-store-operator-1": "sha256:eafc9298ca7208019112e9fc0b809870f40cc02fce9a209894bbe056b4fd9866",
+    "qa-store-operator-999": "sha256:eafc9298ca7208019112e9fc0b809870f40cc02fce9a209894bbe056b4fd9866",
+    "qa-store-operator-unpaged": "sha256:27fcde47f96645fc53d2757e8f9394f45e0440927c1195a9b4b574f569ccc2d2"
+  },
+  "manual_bb_on_both_revisions": {
+    "TC-FIELDS-BLUE": {
+      "result": "passed",
+      "checks": [
+        "配送状況の件数が表示区分に一致する",
+        "別の表示区分の件数は出ない",
+        "Blueでは重要度別リンクを表示しない",
+        "返品受付は一部未集計と表示される",
+        "Blueでは未集計の実行IDが表示されない"
+      ]
+    },
+    "TC-FIELDS-OPERATOR": {
+      "result": "passed",
+      "checks": [
+        "配送状況の件数が表示区分に一致する",
+        "別の表示区分の件数は出ない",
+        "運用者が重要度別リンクを参照できる",
+        "返品受付は一部未集計と表示される",
+        "運用者が未集計の実行を開ける"
+      ]
+    }
+  },
+  "unit_tests": 26,
+  "subtests": 3
+}

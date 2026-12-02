@@ -341,3 +341,35 @@ def test_native_reader_snapshot_and_read_only_open(store):
         after = reader.page(1, 50, True)
         assert after[1] == 2
         assert all(excerpt is not None for _, excerpt in after[4])
+
+
+def test_native_serializer_role_bytes(store):
+    ref_pub = store.put_object({"campaign_id": "case", "finding_id": "ordinary", "source": "wazuh",
+                                "title": "public", "severity": "info"})
+    ref_priv = store.put_object({"campaign_id": "case", "finding_id": "tracker", "source": "notion",
+                                 "title": "担当者専用メモ", "severity": "info",
+                                 "extensions": {"private_note": "SENTINEL-PRIVATE-DIAGNOSTIC"}})
+    ledger(store, "r1", "case", record_kind="finding", record_ref=ref_pub)
+    ledger(store, "r2", "case", record_kind="finding", record_ref=ref_priv)
+    for indexed in (False, True):
+        if indexed:
+            build_index(store)
+        for view in ("operator", "blue"):
+            status, headers, body = handle_request(Runtime(store), "GET", f"/api/campaigns?page=1&view={view}")
+            doc = json.loads(body)
+            row = doc["campaigns"][0]
+            assert status == 200
+            assert headers["Content-Length"] == str(len(body))
+            assert body == canonical(doc)
+            assert row["finding_count"] == (2 if view == "operator" else 1)
+            assert ("finding_excerpt" in row) == (indexed and view == "operator")
+            if indexed and view == "operator":
+                assert len(row["finding_excerpt"]) == 2
+                assert all(set(item) == {"finding_id", "severity", "title", "source"} for item in row["finding_excerpt"])
+            if view == "blue":
+                assert set(row) == {"campaign_id", "intent_id", "status", "created_at", "last_run_at",
+                                    "finding_count", "finding_count_status", "verified_run_count", "unverified_run_count"}
+                assert "担当者専用メモ".encode() not in body
+        for limit, error in (("MAX_RESPONSE_BYTES", "response_too_large"), ("MAX_JSON_BYTES", "internal_error")):
+            with patch("ai_yori_murasaki.server." + limit, 128):
+                assert api(store, "?page=1") == (500, {"error": error})

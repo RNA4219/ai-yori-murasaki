@@ -15,7 +15,7 @@ import ijson
 from .jsonio import DataError, MAX_JSON_BYTES, MAX_JSON_DEPTH
 from .monitor_inputs import file_stamp
 from .monitor_summary import CampaignSummary, summarize_run
-from .storage import ID_RE, Store, _is_reparse, _safe_join, sanitize
+from .storage import ID_RE, Store, _is_reparse, _safe_join, redaction_order
 
 PAGE_SIZE = 50
 _PROJECTION_VERSION = 5
@@ -127,20 +127,6 @@ def _blue_counts(cid, summary):
     return {key: row[key] for key in _COUNT_FIELDS}
 
 
-def _valid_blue_counts(value):
-    if not isinstance(value, dict) or set(value) != set(_COUNT_FIELDS):
-        return False
-    verified, pending = value["verified_run_count"], value["unverified_run_count"]
-    if type(verified) is not int or verified < 0 or type(pending) is not int or pending < 0:
-        return False
-    count, status = value["finding_count"], value["finding_count_status"]
-    if status == "unavailable":
-        return verified == 0 and count is None
-    if type(count) is not int or count < 0:
-        return False
-    if status == "complete":
-        return verified > 0 and pending == 0
-    return status == "partial" and pending > 0 and (verified > 0 or count > 0)
 
 
 def _write_case(db, cid, parts):
@@ -273,38 +259,39 @@ def build_index(store: Store, *, full: bool = False) -> dict:
     return result
 
 
-def read_page(store: Store, page: int, view: str) -> dict | None:
+def read_page_json(store: Store, page: int, view: str) -> bytes | None:
     path = _index_path(store)
     if not path.exists():
         return None
-    from ._intake_index import MonitorReader
+    from ._intake_index import MonitorReader, StaleProjection
+
+    from .monitor_detail import IndexUpdateRequired
+
+    if any(not isinstance(secret, str) or not secret for secret in store.secrets):
+        raise DataError("registered secrets must be nonempty strings")
+    ordered = redaction_order(store.secrets)
+
+    def legacy_counts(cid: str) -> str:
+        parts = reader.legacy_parts(cid)
+        if not parts or any(_needs_projection_refresh(part) for part in parts):
+            raise IndexUpdateRequired("Blue の案件集計を更新してください")
+        return json.dumps(_blue_counts(cid, _combined_summary(parts)))
 
     with closing(MonitorReader(path)) as reader:
-        checked_at, total, page, pages, rows = reader.page(page, PAGE_SIZE, view == "operator")
-        version = reader.version
-        campaigns = []
-        for data, excerpt in rows:
-            row = json.loads(data)
-            blue_counts = row.pop("blue_counts", None)
-            if version != _PROJECTION_VERSION:
-                from .monitor_detail import IndexUpdateRequired
-                if view == "operator" or version not in range(1, _PROJECTION_VERSION):
-                    raise IndexUpdateRequired("案件索引の公開項目を更新してください")
-                parts = reader.legacy_parts(row["campaign_id"])
-                if not parts or any(_needs_projection_refresh(part) for part in parts):
-                    raise IndexUpdateRequired("Blue の案件集計を更新してください")
-                blue_counts = _blue_counts(row["campaign_id"], _combined_summary(parts))
-            if view == "operator":
-                from .server import _project_finding
-                row["finding_excerpt"] = [_project_finding(item, store.secrets) for item in json.loads(excerpt)]
-            else:
-                if not _valid_blue_counts(blue_counts):
-                    from .monitor_detail import IndexUpdateRequired
-                    raise IndexUpdateRequired("Blue の案件集計を更新してください")
-                row = {**{key: row[key] for key in _BLUE_CASE_FIELDS}, **blue_counts}
-            if store.secrets:
-                for key in (*_BLUE_CASE_FIELDS, "unverified_run_ids"):
-                    if key in row:
-                        row[key] = sanitize(row[key], store.secrets)
-            campaigns.append(row)
-    return {"campaigns": campaigns, "page": page, "pages": pages, "total": total, "checked_at": checked_at}
+        try:
+            return reader.page_json(
+                (page, PAGE_SIZE),
+                view == "operator",
+                ordered,
+                _PROJECTION_VERSION,
+                legacy_counts,
+            )
+        except StaleProjection as exc:
+            raise IndexUpdateRequired(str(exc)) from exc
+
+
+def read_page(store: Store, page: int, view: str) -> dict | None:
+    data = read_page_json(store, page, view)
+    if data is None:
+        return None
+    return json.loads(data)

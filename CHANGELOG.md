@@ -14,6 +14,8 @@ Keep a Changelog の区分で管理する。記録には既存最大番号 +1 �
 
 ### Changed
 
+- 0061 — 2026-12-03。案件一覧のJSON整形をRustへ移した。運用者とBlueの表示項目と件数を、索引の有無を含めて照合した。[Task 20261123-04](docs/tasks/TASK.monitor-index-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-04.md#案件一覧のjson整形)
+
 - 0060 — 2026-12-03。モニターの案件一覧と詳細が使う索引読み取りをRustに移した。末尾に近いページは索引の末尾側から取得する。[Task 20261123-04](docs/tasks/TASK.monitor-index-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-04.md)
 
 - 0059 — 2026-12-03。モニターのメール登録と追加認証をRustに移した。既存の認証アプリ・復旧コードとSQLiteの保存形式を引き継ぐ。[Task 20261202-01](docs/tasks/TASK.monitor-registration-12-02-2026.md)・[検収](docs/acceptance/AC-20261202-01.md)

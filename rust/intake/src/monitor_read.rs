@@ -111,6 +111,68 @@ impl MonitorReader {
         })
     }
 
+    fn page_json(
+        &self,
+        py: Python<'_>,
+        pagination: (i64, i64),
+        operator: bool,
+        secrets: Vec<String>,
+        current_version: i64,
+        legacy_counts: &Bound<'_, PyAny>,
+    ) -> PyResult<Py<pyo3::types::PyBytes>> {
+        use super::monitor_projection::{invalid, project, StaleProjection};
+        use pyo3::types::PyBytes;
+        use serde_json::{json, Map, Value};
+        let (requested, limit) = pagination;
+        let (checked_at, total, page, pages, rows) = self.page(py, requested, limit, operator)?;
+        let stale = !rows.is_empty()
+            && self.version != current_version
+            && (operator || !(1..current_version).contains(&self.version));
+        if stale {
+            return Err(StaleProjection::new_err(
+                "案件索引の公開項目を更新してください",
+            ));
+        }
+        let mut parsed = py.detach(move || {
+            rows.into_iter()
+                .map(|(raw, excerpt)| {
+                    let row: Map<String, Value> =
+                        serde_json::from_str(&raw).map_err(|_| invalid())?;
+                    Ok((row, excerpt))
+                })
+                .collect::<PyResult<Vec<_>>>()
+        })?;
+        // Older Blue indexes recover the public counts from the pinned run cache.
+        if self.version != current_version {
+            for (row, _) in &mut parsed {
+                let cid = row
+                    .get("campaign_id")
+                    .and_then(Value::as_str)
+                    .ok_or_else(invalid)?;
+                let raw: String = legacy_counts.call1((cid,))?.extract()?;
+                row.insert(
+                    "blue_counts".into(),
+                    serde_json::from_str(&raw).map_err(|_| invalid())?,
+                );
+            }
+        }
+        let bytes = py.detach(move || -> PyResult<Vec<u8>> {
+            let campaigns: Vec<Value> = parsed
+                .into_iter()
+                .map(|(row, excerpt)| project(row, excerpt.as_deref(), operator, &secrets))
+                .collect::<PyResult<Vec<_>>>()?;
+            serde_json::to_vec(&json!({
+                "campaigns": campaigns,
+                "page": page,
+                "pages": pages,
+                "total": total,
+                "checked_at": checked_at,
+            }))
+            .map_err(|_| invalid())
+        })?;
+        Ok(PyBytes::new(py, &bytes).unbind())
+    }
+
     fn legacy_parts(&self, py: Python<'_>, cid: String) -> PyResult<Vec<String>> {
         self.read(py, move |db| {
             let mut stmt = db.prepare("SELECT part FROM run_cache WHERE cid = ? ORDER BY rid")?;
