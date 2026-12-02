@@ -15,17 +15,6 @@ _MESSAGES = {
     "unavailable": ("現在ログインできません", "時間をおいて、もう一度ログインしてください。"),
 }
 
-_REGISTER_HINT = "管理者が許可したドメインのメールアドレスを使ってください。"
-
-_FACTOR_STAGES = {
-    "enroll": ("認証アプリの登録", "スマートフォンの認証アプリにアカウントを追加してください。"),
-    "verify": ("確認コードの入力", "認証アプリに表示される 6 桁のコードを入力してください。"),
-    "recovery": ("リカバリーコードの入力", "保存済みのリカバリーコードを入力してください。コピーして貼り付けできます。"),
-}
-
-_FACTOR_MODES = {"enroll": "enroll", "verify": "app", "recovery": "recovery"}
-
-
 def _load_template(name: str) -> Template:
     web = resources.files("ai_yori_murasaki").joinpath("web")
     return Template(web.joinpath(name).read_text(encoding="utf-8"))
@@ -79,22 +68,8 @@ def render_auth_page(state: str, login_url: str) -> bytes:
 def render_register(target: str, csrf: str, *, restricted: bool = False,
                     error: str = "") -> bytes:
     """新規登録画面。target は return_target 済みの同一オリジン戻り先。"""
-    error_block = f'<p class="form-error" role="alert">{_attr(error)}</p>' if error else ""
-    hint_block = f'<p class="form-hint">{_REGISTER_HINT}</p>' if restricted else ""
-    content = (
-        f'<form class="auth-form" action="/auth/register" method="post">'
-        f'<input type="hidden" name="csrf" value="{_attr(csrf)}">'
-        f'<input type="hidden" name="next" value="{_attr(target)}">'
-        f'{error_block}'
-        f'<label for="email">メールアドレス</label>'
-        f'<input type="email" id="email" name="email" required'
-        f' autocomplete="email" inputmode="email">'
-        f'{hint_block}'
-        f'<button type="submit">Google で新規登録</button>'
-        f'</form>'
-        f'<p class="form-hint">または</p>'
-        + _google_button("/auth/google/start?" + urlencode({"next": target}))
-    )
+    from ._monitor_auth import register_content
+    content = register_content(target, csrf, restricted, error, _google_button(login_path(target)))
     return _render(
         _load_template("monitor-login.html"),
         heading=_attr("新規登録"),
@@ -126,51 +101,9 @@ def _seed_svg(uri: str) -> str:
 
 def render_factor(stage: str, csrf: str, *, seed: str = "", error: str = "", target: str = "/") -> bytes:
     """多要素認証画面。stage は enroll / verify / recovery。"""
-    heading, message = _FACTOR_STAGES[stage]
-    mode = _FACTOR_MODES.get(stage, "app")
-    retry = "retry" if error else ""
-    alert = (f'<p class="form-error" id="{retry}" role="alert">{_attr(error)}</p>' if error else "")
-    described = f' aria-describedby="{retry}"' if error else ""
-    qr_block = ""
-    if stage == "enroll" and seed:
-        uri = _provisioning_uri(seed)
-        svg_data = _seed_svg(uri)
-        img = (f'<img src="{svg_data}" alt="認証アプリで読み取る QR コード" width="192" height="192">'
-               if svg_data else "")
-        qr_block = (
-            f'<div class="qr-block">'
-            f'<p class="form-hint">認証アプリで次のコードを読み取るか、シードを入力してください。</p>'
-            f'{img}'
-            f'<code class="seed">{_attr(seed)}</code>'
-            f'</div>'
-        )
-    if stage == "recovery":
-        code_label = "リカバリーコード"
-        code_input = (f'<input type="text" id="code" name="code" maxlength="51"'
-                      f' autocomplete="one-time-code" required{described}>')
-    else:
-        code_label = "確認コード"
-        code_input = (f'<input type="text" id="code" name="code" inputmode="numeric"'
-                      f' pattern="[0-9]{{6}}" maxlength="6" autocomplete="one-time-code" required{described}>')
-    switch = ""
-    if stage in ("verify", "recovery"):
-        other = "recovery" if stage == "verify" else "app"
-        label = "リカバリーコードで入力" if stage == "verify" else "認証アプリのコードで入力"
-        switch = f'<a class="text-link" href="/auth/mfa?mode={other}">{label}</a>'
-    elif stage == "enroll" and not seed:
-        switch = f'<a class="text-link" href="{_attr(login_path(target))}">認証アプリの設定を最初からやり直す</a>'
-    content = (
-        f'{alert}'
-        f'{qr_block}'
-        f'<form class="auth-form" action="/auth/mfa" method="post">'
-        f'<input type="hidden" name="csrf" value="{_attr(csrf)}">'
-        f'<input type="hidden" name="mode" value="{_attr(mode)}">'
-        f'<label for="code">{_attr(code_label)}</label>'
-        f'{code_input}'
-        f'<button type="submit">確認する</button>'
-        f'</form>'
-        f'{switch}'
-    )
+    from ._monitor_auth import factor_content
+    svg = _seed_svg(_provisioning_uri(seed)) if stage == "enroll" and seed else ""
+    heading, message, content = factor_content(stage, csrf, seed, error, svg, login_path(target))
     return _render(
         _load_template("monitor-login.html"),
         heading=_attr(heading),
@@ -181,14 +114,9 @@ def render_factor(stage: str, csrf: str, *, seed: str = "", error: str = "", tar
 
 def render_codes(codes: list[str], target: str) -> bytes:
     """リカバリーコード 10 個の一覧とダウンロード、保存後の遷移先を案内する。"""
-    items = "".join(f'<li><code>{_attr(code)}</code></li>' for code in codes)
+    from ._monitor_auth import codes_content
     data_url = "data:text/plain;charset=utf-8," + quote("\n".join(codes) + "\n", safe="")
-    content = (
-        f'<ol class="code-list">{items}</ol>'
-        f'<a class="text-link" href="{data_url}" download="aym-recovery-codes.txt">'
-        f'リカバリーコードをダウンロード</a>'
-        f'<a class="text-link" href="{_attr(target)}">保存して先へ進む</a>'
-    )
+    content = codes_content(codes, target, data_url)
     return _render(
         _load_template("monitor-login.html"),
         heading=_attr("リカバリーコード"),

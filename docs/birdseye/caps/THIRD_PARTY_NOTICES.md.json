@@ -2,18 +2,18 @@
   "id": "THIRD_PARTY_NOTICES.md",
   "role": "doc",
   "public_api": [],
-  "summary": "配布物・依存ライブラリの帰属。受付台帳の Rust 拡張で使用する PyO3・SQLite、Google 認証、構成図ライブラリのライセンスを示す。",
+  "summary": "配布物・依存ライブラリの帰属。受付台帳の Rust 拡張で使用する PyO3・SQLite、Google 認証、構成図ライブラリのライセンスを示す。認証用Rust拡張の依存と同梱するライセンス文も案内する。",
   "deps_out": [],
   "deps_in": [],
   "risks": [],
   "tests": [],
-  "source_sha256": "48380049a6d48c1ca8b2b451d18e2ea3152d5b1669467b13d0e6f679b1802621",
-  "generated_at": "00070",
+  "source_sha256": "601e23ba5338e7beaafe2de8d76fb83550e76b34a291d06f7d752e85c8af3410",
+  "generated_at": "00079",
   "review": {
-    "reviewed_at": "2026-11-27T10:24:52+00:00",
+    "reviewed_at": "2026-12-02T17:14:32+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "48380049a6d48c1ca8b2b451d18e2ea3152d5b1669467b13d0e6f679b1802621",
-    "summary_sha256": "7ed45c327c133b591808d1375be921f10248b3bc972fb1106406f5274cd1d580",
-    "scope": "モニターの HTTPS・セッションと再診断に関わる契約・手順・受入条件を照合。"
+    "source_sha256": "601e23ba5338e7beaafe2de8d76fb83550e76b34a291d06f7d752e85c8af3410",
+    "summary_sha256": "d0bd69b7049d84a80f6c15d9ad21f4979b39fcd48d9494b08b625be28916bf1e",
+    "scope": "Rust移行の実装範囲・既存データの互換性・固定ケース・ビルド対象を該当する原文と照合。"
   }
 }

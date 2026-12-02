@@ -1,0 +1,23 @@
+[package]
+name = "aym-monitor-auth"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+name = "_monitor_auth"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.29", features = ["extension-module", "abi3-py311"] }
+rusqlite = { version = "0.41", features = ["bundled"] }
+fernet = { version = "0.2.2", default-features = false, features = ["rustcrypto"] }
+data-encoding = "2"
+getrandom = "0.2"
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+subtle = "2"
+hex = "0.4"
+serde_json = "1"

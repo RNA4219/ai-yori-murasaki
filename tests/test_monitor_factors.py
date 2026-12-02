@@ -53,6 +53,65 @@ class FactorStoreTests(unittest.TestCase):
         self.clock.advance(30)
         return seed, codes
 
+    def test_legacy_python_factor_row_works_in_rust_store(self) -> None:
+        import hashlib
+        import json
+        import sqlite3
+
+        seed = pyotp.random_base32()
+        fernet = Fernet(self.key)
+        last_step = int(self.clock.now) // 30 - 1
+        recovery_code = "RECOVERY-LEGACY-0001"
+        normalized = recovery_code.strip().upper().replace("-", "")
+        digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+        recovery_json = json.dumps([digest])
+
+        conn = sqlite3.connect(self.path)
+        try:
+            conn.execute(
+                "CREATE TABLE IF NOT EXISTS factors ("
+                "subject TEXT PRIMARY KEY, seed_enc BLOB NOT NULL, last_step INTEGER NOT NULL,"
+                "failed_count INTEGER NOT NULL, locked_until REAL NOT NULL,"
+                "recovery_json TEXT NOT NULL)"
+            )
+            conn.execute(
+                "INSERT INTO factors (subject, seed_enc, last_step, failed_count, locked_until, recovery_json)"
+                " VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    "alice",
+                    fernet.encrypt(seed.encode("utf-8")),
+                    last_step,
+                    0,
+                    0,
+                    recovery_json,
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        store = self._store()
+        self.assertTrue(store.enrolled("alice"))
+
+        current_code = pyotp.TOTP(seed).at(int(self.clock.now))
+        store.verify("alice", current_code)
+
+        store.verify("alice", recovery_code, recovery=True)
+        with self.assertRaises(FactorRejected):
+            store.verify("alice", recovery_code, recovery=True)
+
+        conn = sqlite3.connect(self.path)
+        try:
+            row = conn.execute(
+                "SELECT seed_enc, recovery_json FROM factors WHERE subject = ?",
+                ("alice",),
+            ).fetchone()
+        finally:
+            conn.close()
+        self.assertIsNotNone(row)
+        self.assertEqual(Fernet(self.key).decrypt(row[0]).decode("utf-8"), seed)
+        self.assertEqual(json.loads(row[1]), [])
+
     def test_confirm_persists_across_stores(self) -> None:
         first = self._store()
         seed, _ = self._enroll(first, "alice")

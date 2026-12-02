@@ -2,7 +2,7 @@
   "id": "CHANGELOG.md",
   "role": "history",
   "public_api": [],
-  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。テスト用アカウント選択画面の変更は0058に記録する。",
+  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。テスト用アカウント選択画面の変更は0058に記録する。メール登録と追加認証のRust移行は0059に記録する。",
   "deps_out": [
     "docs/NOTION-IMPORT.md",
     "docs/SOURCES.md",
@@ -125,13 +125,13 @@
     "tests/test_wazuh_live.py",
     "tests/test_wazuh_smoke.py"
   ],
-  "source_sha256": "a48878fbbf0ac2bff2899996b5f8373d101853323ddc347fdac8ff57b8eb271e",
-  "generated_at": "00078",
+  "source_sha256": "597ba1b66b3f99feb0d8abeb6ec04978b1a56b0af1175849e991df097443730c",
+  "generated_at": "00079",
   "review": {
-    "reviewed_at": "2026-12-02T16:00:05+00:00",
+    "reviewed_at": "2026-12-02T17:14:32+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "a48878fbbf0ac2bff2899996b5f8373d101853323ddc347fdac8ff57b8eb271e",
-    "summary_sha256": "86ae7e448f05ea7a81412851f3503ad1d943f23c8864d0b1fc421250cb73a26d",
-    "scope": "テスト用アカウントの表示、操作の区分、受入試験の参照を原文と照合。"
+    "source_sha256": "597ba1b66b3f99feb0d8abeb6ec04978b1a56b0af1175849e991df097443730c",
+    "summary_sha256": "11d11de41c6e06d562564012cd33bdd955b5900d2f64d05617dbc5d40e3c005d",
+    "scope": "Rust移行の実装範囲・既存データの互換性・固定ケース・ビルド対象を該当する原文と照合。"
   }
 }

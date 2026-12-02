@@ -37,7 +37,7 @@ def _insert_challenge(auth, subject="fixture-user", seed="fixture-seed",
         target=monitor_auth.return_target(target),
         seed=seed,
     )
-    auth.challenges[TOKEN] = challenge
+    auth.challenges.insert(TOKEN, challenge, now)
     return challenge
 
 
@@ -98,6 +98,38 @@ class FactorPageSuccessTests(unittest.TestCase):
 
 @unittest.skipUnless(HAS_PYOTP and HAS_CRYPTO, "MFA dependencies required")
 class FactorPageGuardTests(unittest.TestCase):
+    def test_challenge_pool_lifecycle(self):
+        from ai_yori_murasaki._monitor_auth import Challenge, ChallengePool
+
+        now = 100
+        pool = ChallengePool()
+
+        for i in range(256):
+            token = f"token-{i}"
+            challenge = Challenge(
+                f"subject-{i}", 200, 200, f"target-{i}", "sample"
+            )
+            pool.insert(token, challenge, now)
+
+        fresh_token = "fresh-token"
+        fresh_challenge = Challenge(
+            "fresh-subject", 300, 300, "fresh-target", "sample"
+        )
+        pool.insert(fresh_token, fresh_challenge, now)
+
+        self.assertFalse(pool.active("token-0", now))
+        self.assertIsNotNone(pool.active("token-255", now))
+
+        self.assertTrue(pool.active(fresh_token, now))
+
+        self.assertTrue(pool.active(fresh_token, 200))
+
+        self.assertIsNone(pool.active("token-255", 200))
+        self.assertNotIn("token-255", pool)
+
+        self.assertEqual(fresh_challenge.reveal_seed(), "sample")
+        self.assertEqual(fresh_challenge.reveal_seed(), "")
+
     def setUp(self):
         self.provider = mock.Mock()
         self.factors = mock.Mock()

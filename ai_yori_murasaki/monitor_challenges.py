@@ -1,21 +1,10 @@
 import time
 import secrets
-from dataclasses import dataclass
 
 from . import monitor_auth
+from ._monitor_auth import Challenge
 from .monitor_auth_ui import render_factor, render_auth_page, render_codes
 from .google_sso import GoogleLoginError, PENDING_TTL, SESSION_TTL
-
-
-@dataclass
-class Challenge:
-    subject: str
-    expiry: float
-    identity_expiry: float
-    target: str
-    seed: str | None = None
-    shown: bool = False
-    failures: int = 0
 
 
 def begin_factor(auth, subject, expiry_unix, target, port):
@@ -23,24 +12,18 @@ def begin_factor(auth, subject, expiry_unix, target, port):
 
     now = time.time()
     with auth.challenge_lock:
-        expired = [k for k, c in auth.challenges.items() if c.expiry <= now]
-        for k in expired:
-            del auth.challenges[k]
-        while len(auth.challenges) >= 256:
-            oldest = min(auth.challenges, key=lambda k: auth.challenges[k].expiry)
-            del auth.challenges[oldest]
-
         identity_expiry = expiry_unix
         seed = None if auth.factors.enrolled(subject) else new_seed()
         token = secrets.token_urlsafe(32)
         expiry = min(identity_expiry, now + PENDING_TTL)
-        auth.challenges[token] = Challenge(
+        challenge = Challenge(
             subject=subject,
             expiry=expiry,
             identity_expiry=identity_expiry,
             target=monitor_auth.return_target(target),
             seed=seed,
         )
+        auth.challenges.insert(token, challenge, now)
 
     session_cookie = monitor_auth.cookie(
         f"aym_session_{port}", "", path="/", max_age=0
@@ -78,38 +61,26 @@ def factor_page(auth, method, query, headers, port, read_form):
         form = read_form() or {}
 
     with auth.challenge_lock:
-        challenge = auth.challenges.get(token)
-        if challenge is None or challenge.expiry <= time.time():
-            auth.challenges.pop(token, None)
+        challenge = auth.challenges.active(token, time.time())
+        if challenge is None:
             return _html_response(
                 401,
                 render_auth_page('login', monitor_auth.login_path('/')))
 
         csrf = auth.for_session(token)
-        if challenge.seed is not None:
-            stage = 'enroll'
-        elif (method == 'GET' and query.get('mode') == 'recovery') or \
-                (method == 'POST' and form.get('mode') == 'recovery'):
-            stage = 'recovery'
-        else:
-            stage = 'verify'
-
+        mode = (query if method == 'GET' else form).get('mode')
+        stage = challenge.stage(mode == 'recovery')
         if method == 'GET':
-            seed = challenge.seed \
-                if stage == 'enroll' and not challenge.shown else ''
-            html = render_factor(stage, csrf, seed=seed, target=challenge.target)
-            challenge.shown = True
+            html = render_factor(stage, csrf, seed=challenge.reveal_seed(), target=challenge.target)
             return _html_response(200, html, logout_form=True)
 
         if not auth.accepts(token, form.get('csrf')):
             return _error(403, 'csrf_mismatch')
 
-        expected = {'enroll': 'enroll', 'verify': 'app', 'recovery': 'recovery'}
-        if form.get('mode') != expected[stage]:
+        status, retry_after = challenge.post_guard(stage, mode, time.time())
+        if status == 400:
             return _error(400, 'bad_request')
-
-        if stage == 'enroll' and challenge.failures >= 5:
-            retry_after = max(1, int(challenge.expiry - time.time()))
+        if status == 429:
             return html_response(
                 429,
                 render_factor(stage, csrf,
@@ -125,28 +96,17 @@ def factor_page(auth, method, query, headers, port, read_form):
                 codes = auth.factors.verify(
                     challenge.subject, code, recovery=stage == 'recovery')
         except FactorRejected as exc:
-            if stage == 'enroll':
-                challenge.failures += 1
-            if exc.retry_after > 0:
-                status = 429
-                retry_after = str(exc.retry_after)
-                message = (
-                    f'確認コードが正しくありません。{exc.retry_after}秒後に再度お試しください。')
-            elif stage == 'enroll' and challenge.failures >= 5:
-                status = 429
-                wait = max(1, int(challenge.expiry - time.time()))
-                retry_after = str(wait)
-                message = (
-                    f'確認コードが正しくありません。{wait}秒後に再度お試しください。')
+            status, wait = challenge.rejected(stage, exc.retry_after, time.time())
+            retry_after = str(wait) if wait else None
+            if wait:
+                message = f'確認コードが正しくありません。{wait}秒後に再度お試しください。'
             else:
-                status = 400
-                retry_after = None
                 message = '確認コードが正しくありません。もう一度お試しください。'
             html = render_factor(stage, csrf, error=message, target=challenge.target)
             extra = {'Retry-After': retry_after} if retry_after else {}
             return html_response(status, html, extra)
 
-        auth.challenges.pop(token, None)
+        auth.challenges.remove(token)
         factor_cookie = monitor_auth.cookie(
             f'aym_factor_{port}', '', path='/auth/mfa', max_age=0)
         try:

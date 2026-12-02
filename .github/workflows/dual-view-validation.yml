@@ -8,6 +8,7 @@ on:
       - "ai_yori_murasaki/**"
       - "decision_view/**"
       - "rust/intake/**"
+      - "rust/monitor-auth/**"
       - "tests/**"
       - "scripts/wazuh_live_smoke.py"
       - "pyproject.toml"

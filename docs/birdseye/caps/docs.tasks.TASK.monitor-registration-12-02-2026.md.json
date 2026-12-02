@@ -2,7 +2,7 @@
   "id": "docs/tasks/TASK.monitor-registration-12-02-2026.md",
   "role": "doc",
   "public_api": [],
-  "summary": "Google の利用者・ドメイン許可を引き継ぎ、モニターにメール登録、認証アプリ、復旧コードの保存と再入力を追加する作業。ローカルの選択画面ではアカウントとテスト操作を分ける。",
+  "summary": "Google の利用者・ドメイン許可を引き継ぎ、モニターにメール登録、認証アプリ、復旧コードの保存と再入力を追加する作業。ローカルの選択画面ではアカウントとテスト操作を分ける。Rust移行で既存アカウントの認証情報を引き継ぐ。",
   "deps_out": [
     "CHANGELOG.md",
     "docs/acceptance/AC-20261202-01.md",
@@ -18,15 +18,16 @@
   "tests": [
     "tests/browser/google-sso.browser.mjs",
     "tests/browser/monitor-registration.browser.mjs",
+    "tests/test_monitor_challenges.py",
     "tests/test_monitor_factors.py"
   ],
-  "source_sha256": "f1a88dd65bc1a2a57a9e3004a27e48172ec8261ad548621fa268f406664b634c",
-  "generated_at": "00078",
+  "source_sha256": "01b75f273dc9bf593a15d02889f2be7e9f8196349ee7084f012587370f046521",
+  "generated_at": "00079",
   "review": {
-    "reviewed_at": "2026-12-02T16:00:05+00:00",
+    "reviewed_at": "2026-12-02T17:14:32+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "f1a88dd65bc1a2a57a9e3004a27e48172ec8261ad548621fa268f406664b634c",
-    "summary_sha256": "f487e839a1f19fe5e251f6a7d82a2cd297152f409604b578b4dfe03057ebc7ba",
-    "scope": "テスト用アカウントの表示、操作の区分、受入試験の参照を原文と照合。"
+    "source_sha256": "01b75f273dc9bf593a15d02889f2be7e9f8196349ee7084f012587370f046521",
+    "summary_sha256": "3cce56f1c68fdb1a682098d603f5e17b4e19b1d6d52a470b415357eb036e53c1",
+    "scope": "Rust移行の実装範囲・既存データの互換性・固定ケース・ビルド対象を該当する原文と照合。"
   }
 }

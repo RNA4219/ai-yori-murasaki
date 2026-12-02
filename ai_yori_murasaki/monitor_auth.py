@@ -11,7 +11,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .google_sso import GoogleSSO
     from .monitor_factors import FactorStore
-    from .monitor_challenges import Challenge
 
 
 PAGES = {"/", "/decision", "/architecture", "/intake"}
@@ -68,7 +67,8 @@ class MonitorAuth:
     def __init__(self, provider: GoogleSSO, factors: "FactorStore | None" = None) -> None:
         self.provider = provider
         self.factors = factors
-        self.challenges: dict[str, Challenge] = {}
+        from ._monitor_auth import ChallengePool
+        self.challenges = ChallengePool()
         self.challenge_lock = threading.Lock()
         self.key = secrets.token_bytes(32)
 

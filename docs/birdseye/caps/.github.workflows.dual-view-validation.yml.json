@@ -2,7 +2,7 @@
   "id": ".github/workflows/dual-view-validation.yml",
   "role": "doc",
   "public_api": [],
-  "summary": "モニターの HTTPS、Google SSO、メール登録と追加認証を含む製品回帰を Python、JavaScript、Chromium で検査する。",
+  "summary": "モニターの HTTPS、Google SSO、メール登録と追加認証を含む製品回帰を Python、JavaScript、Chromium で検査する。認証用Rust拡張の変更も検査対象に含む。",
   "deps_out": [],
   "deps_in": [],
   "risks": [],
@@ -10,13 +10,13 @@
     "tests/browser/monitor-registration.browser.mjs",
     "tests/test_monitor_factors.py"
   ],
-  "source_sha256": "352d23b3310b4cf9629fca9b22511eeba10e27f101adea68777a6f10e1da2ae4",
-  "generated_at": "00077",
+  "source_sha256": "29ccefca599db743e342db82efbcb254e75f55cb2435b247b9426b0c6ddea158",
+  "generated_at": "00079",
   "review": {
-    "reviewed_at": "2026-12-02T13:22:07+00:00",
+    "reviewed_at": "2026-12-02T17:14:32+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "352d23b3310b4cf9629fca9b22511eeba10e27f101adea68777a6f10e1da2ae4",
-    "summary_sha256": "b2546633658dd1f85d058cd10f46953bcc205026fe8d6c02bf33e4ba16f27408",
-    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
+    "source_sha256": "29ccefca599db743e342db82efbcb254e75f55cb2435b247b9426b0c6ddea158",
+    "summary_sha256": "210220ece4ead5dec2228f9ff03976d5e5da9acda5b9466405459476fd8be0de",
+    "scope": "Rust移行の実装範囲・既存データの互換性・固定ケース・ビルド対象を該当する原文と照合。"
   }
 }
