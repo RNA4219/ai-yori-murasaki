@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+mod monitor_read;
+
 use pyo3::exceptions::PyOSError;
 use pyo3::prelude::*;
 use rusqlite::functions::FunctionFlags;
@@ -61,6 +63,7 @@ fn register(
 
 #[pymodule]
 fn _intake_index(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_class::<monitor_read::MonitorReader>()?;
     module.add_function(wrap_pyfunction!(register, module)?)?;
     module.add_function(wrap_pyfunction!(link, module)?)?;
     module.add_function(wrap_pyfunction!(search, module)?)?;

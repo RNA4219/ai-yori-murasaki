@@ -319,3 +319,25 @@ def test_reader_keeps_previous_generation_until_commit(store):
     with patch.object(monitor_index, "_write_case", side_effect=observe):
         build_index(store)
     assert read_page(store, 1, "operator")["campaigns"][0]["campaign_id"] == "new"
+
+
+def test_native_reader_snapshot_and_read_only_open(store):
+    from ai_yori_murasaki._intake_index import MonitorReader
+
+    path = _index_path(store)
+    with pytest.raises(OSError):
+        MonitorReader(path)
+    assert not path.exists()
+    ledger(store, "r00", "c00")
+    build_index(store)
+    with closing(MonitorReader(path)) as reader:
+        before = reader.page(1, 50, False)
+        assert before[1:4] == (1, 1, 1)
+        assert before[4][0][1] is None
+        ledger(store, "r01", "c01")
+        build_index(store)
+        assert reader.page(1, 50, False) == before
+    with closing(MonitorReader(path)) as reader:
+        after = reader.page(1, 50, True)
+        assert after[1] == 2
+        assert all(excerpt is not None for _, excerpt in after[4])

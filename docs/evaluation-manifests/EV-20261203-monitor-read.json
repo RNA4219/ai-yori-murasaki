@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.1",
+  "profile": "performance",
+  "manifest_id": "eval:20261203-monitor-read",
+  "task_id": "20261123-04",
+  "owner": "RNA4219",
+  "purpose": "comparison",
+  "status": "completed",
+  "freeze_date": "2026-12-03",
+  "hypothesis": "同じ案件と表示順を返し、末尾ページを読むときに先頭から全行を飛ばす処理を省ける。",
+  "action_delta": "案件一覧と詳細選択をRustで読み、一覧では近い端からソート索引を走査する。",
+  "negative_control": "先頭・中間・末尾・範囲外の公開データと、1案件の詳細選択結果の新旧一致。",
+  "identity": {
+    "legacy": {
+      "label": "Python",
+      "source_path": ".",
+      "source_revision": "c1e243eacc41caf6c82e90098eb1ffc2f8418569",
+      "source_sha256": "sha256:8510ea87cb34585aa704ebfb47668470defd5cdb7ba47445b942316f9fd7b6db",
+      "input_sha256": "sha256:09e74abb522ccdffb577900e9d693e5987c65633db0a0e3c5a08f3e9bc6d873f"
+    },
+    "candidate": {
+      "label": "Rust",
+      "source_path": ".",
+      "source_revision": "c1e243eacc41caf6c82e90098eb1ffc2f8418569+bundle-2017e5af0d26",
+      "source_sha256": "sha256:2017e5af0d267e612b907249156017ece87203006f698e52d56c007cf7b9b838",
+      "input_sha256": "sha256:09e74abb522ccdffb577900e9d693e5987c65633db0a0e3c5a08f3e9bc6d873f"
+    },
+    "runner": {
+      "id": "CPython 3.11 on Windows, paired read_page/read_selection",
+      "sha256": "sha256:17ce127f46597681688386daf082afaf8df47673db6b31bd43f09f0e85fe35e6"
+    }
+  },
+  "evaluation": {
+    "dataset_id": "100000-synthetic-index-rows-51-ledgers-no-findings",
+    "dataset_sha256": "sha256:09e74abb522ccdffb577900e9d693e5987c65633db0a0e3c5a08f3e9bc6d873f",
+    "measurement_unit": "operation",
+    "primary_metric": "blue_last_page_ms",
+    "model_version": "not_used:read_only_index",
+    "policy_version": "monitor-read-20261203",
+    "configuration": {
+      "page_size": 50,
+      "pages": [
+        1,
+        1000,
+        2000
+      ],
+      "views": [
+        "blue",
+        "operator"
+      ],
+      "detail_id": "c000050",
+      "repetitions": 31,
+      "warmup": 1,
+      "order": "alternate legacy and candidate in the same process",
+      "source_files": [
+        "ai_yori_murasaki/monitor_detail.py",
+        "ai_yori_murasaki/monitor_index.py",
+        "rust/intake/Cargo.lock",
+        "rust/intake/src/lib.rs",
+        "rust/intake/src/monitor_read.rs"
+      ]
+    }
+  },
+  "external_mutations": {
+    "registry_frozen": true,
+    "submission_frozen": true
+  },
+  "outcome": {
+    "artifact_path": "../evidence/monitor-read-20261203/results.json",
+    "artifact_sha256": "sha256:27146826858570d60338f988679cebd53f28d728eaef4bf8758ddd60c31143ce",
+    "records": 434,
+    "metrics": {
+      "blue_last_page_ms": 34.995
+    },
+    "error_count": 0,
+    "timeout_count": 0,
+    "crash_count": 0
+  }
+}
