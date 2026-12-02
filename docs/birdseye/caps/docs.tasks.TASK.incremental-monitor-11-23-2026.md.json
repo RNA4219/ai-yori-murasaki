@@ -3,7 +3,10 @@
   "role": "doc",
   "public_api": [],
   "risks": [],
-  "tests": [],
+  "tests": [
+    "tests/test_monitor_index.py",
+    "tests/test_tracker_blue_summary.py"
+  ],
   "deps_in": [
     "CHANGELOG.md",
     "HUB.codex.md",
@@ -14,14 +17,14 @@
   "deps_out": [
     "docs/acceptance/AC-20261123-06.md"
   ],
-  "summary": "変更のあった実行を再検証し、旧・新所属の案件を再集計するTask。10万案件の残りの台帳を読まずに済むことと原子的更新の検収を参照できる。",
-  "source_sha256": "42fd53777aea3e413462caca9918d287759240f25da2affac64e90bc896710ca",
-  "generated_at": "00041",
+  "summary": "変更のあった実行を再検証し、旧・新所属の案件を再集計するTask。10万案件の残りの台帳を読まずに済むことと原子的更新の検収を参照できる。Rust移行後の受入条件は、初回作成後と変更後の運用者・Blueの件数と項目を含む。",
+  "source_sha256": "0c9b4c660ef6aa8323fd422a6e5bd3901298b904c9491527a2d0f8417b58dbfb",
+  "generated_at": "00082",
   "review": {
-    "reviewed_at": "2026-11-23T05:50:40+00:00",
+    "reviewed_at": "2026-12-02T19:17:00+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "42fd53777aea3e413462caca9918d287759240f25da2affac64e90bc896710ca",
-    "summary_sha256": "0501fb86f5efd1c4ee3f923d7030ed23c37633fb02ad28aa0fd464708c8a01b8",
-    "scope": "索引の差分更新・再検証の変更、失敗時の状態と参照先を原文に照合。"
+    "source_sha256": "0c9b4c660ef6aa8323fd422a6e5bd3901298b904c9491527a2d0f8417b58dbfb",
+    "summary_sha256": "f2e543c2cb29ce921981336608ef7a4ac286dffe4a0573218c99e23ac4dfe896",
+    "scope": "案件索引の初回・差分更新、両画面の件数・公開項目の検収を原文と照合。"
   }
 }

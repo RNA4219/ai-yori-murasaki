@@ -1,0 +1,696 @@
+{
+  "baseline_commit": "6e9679a00a7479de265aa23e205021cad40242e6",
+  "cli_results_on_both_revisions": {
+    "initial": {
+      "mode": "full",
+      "rechecked_runs": 4,
+      "removed_runs": 0,
+      "total": 2
+    },
+    "updated": {
+      "mode": "incremental",
+      "rechecked_runs": 2,
+      "removed_runs": 0,
+      "total": 3
+    },
+    "noop": {
+      "mode": "incremental",
+      "rechecked_runs": 0,
+      "removed_runs": 0,
+      "total": 3
+    }
+  },
+  "comparison": "各版の確認時刻がその版のCLI出力と一致。残りの本文は全行・全項目・順序を比較。",
+  "manual_bb_and_http": {
+    "initial": {
+      "operator": {
+        "rows": {
+          "campaigns": [
+            {
+              "campaign_id": "delivery",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 2,
+              "finding_count_status": "complete",
+              "finding_excerpt": [
+                {
+                  "finding_id": "private",
+                  "severity": "high",
+                  "source": "notion",
+                  "title": "担当者用の配送メモ"
+                },
+                {
+                  "finding_id": "public",
+                  "severity": "info",
+                  "source": "wazuh",
+                  "title": "配送状況を確認"
+                }
+              ],
+              "intent_id": "配送状況",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 1,
+                "info": 1,
+                "low": 0,
+                "medium": 0,
+                "unknown": 0
+              },
+              "status": "created",
+              "unverified_run_count": 0,
+              "unverified_run_ids": [],
+              "verified_run_count": 2
+            },
+            {
+              "campaign_id": "returns",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 1,
+              "finding_count_status": "partial",
+              "finding_excerpt": [
+                {
+                  "finding_id": "returns",
+                  "severity": "low",
+                  "source": "wazuh",
+                  "title": "受付済み"
+                }
+              ],
+              "intent_id": "返品受付",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 0,
+                "info": 0,
+                "low": 1,
+                "medium": 0,
+                "unknown": 0
+              },
+              "status": "created",
+              "unverified_run_count": 1,
+              "unverified_run_ids": [
+                "pending-return"
+              ],
+              "verified_run_count": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "total": 2
+        },
+        "visible_total_in_chromium": {
+          "heading": "案件一覧 2 件",
+          "result": "passed"
+        },
+        "manual_bb": {
+          "case_id": "TC-INITIAL-OPERATOR",
+          "actions": [
+            {
+              "id": "open",
+              "kind": "navigate",
+              "path": "/"
+            },
+            {
+              "id": "delivery",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "id": "return",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            }
+          ],
+          "checks": [
+            {
+              "acceptanceRef": "AC-OPERATOR-COUNT",
+              "text": "配送状況の件数が表示区分に一致する",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-OTHER",
+              "text": "別の表示区分の件数は出ない",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-LEVEL",
+              "text": "運用者が重要度別リンクを参照できる",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "link",
+                "name": "高 1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-ADDED",
+              "text": "再配送受付は差分反映後に表示される",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "再配送受付 作成済み 最終実行2026/11/23 00:00:00 検知1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-PARTIAL",
+              "text": "返品受付は一部未集計と表示される",
+              "kind": "visible",
+              "afterActionId": "return",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-RUN",
+              "text": "運用者が未集計の実行を開ける",
+              "kind": "visible",
+              "afterActionId": "return",
+              "locator": {
+                "role": "link",
+                "name": "未集計の実行を確認 pending-return"
+              }
+            }
+          ]
+        },
+        "result_on_both_revisions": "passed",
+        "checks": 6
+      },
+      "blue": {
+        "rows": {
+          "campaigns": [
+            {
+              "campaign_id": "delivery",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 1,
+              "finding_count_status": "complete",
+              "intent_id": "配送状況",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "status": "created",
+              "unverified_run_count": 0,
+              "verified_run_count": 2
+            },
+            {
+              "campaign_id": "returns",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 1,
+              "finding_count_status": "partial",
+              "intent_id": "返品受付",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "status": "created",
+              "unverified_run_count": 1,
+              "verified_run_count": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "total": 2
+        },
+        "visible_total_in_chromium": {
+          "heading": "案件一覧 2 件",
+          "result": "passed"
+        },
+        "manual_bb": {
+          "case_id": "TC-INITIAL-BLUE",
+          "actions": [
+            {
+              "id": "open",
+              "kind": "navigate",
+              "path": "/?view=blue"
+            },
+            {
+              "id": "delivery",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知1 件"
+              }
+            },
+            {
+              "id": "return",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            }
+          ],
+          "checks": [
+            {
+              "acceptanceRef": "AC-BLUE-COUNT",
+              "text": "配送状況の件数が表示区分に一致する",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-OTHER",
+              "text": "別の表示区分の件数は出ない",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-LEVEL",
+              "text": "Blueでは重要度別リンクを表示しない",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "link",
+                "name": "高 1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-ADDED",
+              "text": "再配送受付は差分反映後に表示される",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "再配送受付 作成済み 最終実行2026/11/23 00:00:00 検知0 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-PARTIAL",
+              "text": "返品受付は一部未集計と表示される",
+              "kind": "visible",
+              "afterActionId": "return",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-RUN",
+              "text": "Blueでは未集計の実行IDが表示されない",
+              "kind": "hidden",
+              "afterActionId": "return",
+              "locator": {
+                "role": "link",
+                "name": "未集計の実行を確認 pending-return"
+              }
+            }
+          ]
+        },
+        "result_on_both_revisions": "passed",
+        "checks": 6
+      }
+    },
+    "updated": {
+      "operator": {
+        "rows": {
+          "campaigns": [
+            {
+              "campaign_id": "delivery",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 3,
+              "finding_count_status": "complete",
+              "finding_excerpt": [
+                {
+                  "finding_id": "private",
+                  "severity": "high",
+                  "source": "notion",
+                  "title": "担当者用の配送メモ"
+                },
+                {
+                  "finding_id": "public",
+                  "severity": "info",
+                  "source": "wazuh",
+                  "title": "配送状況を確認"
+                },
+                {
+                  "finding_id": "updated",
+                  "severity": "medium",
+                  "source": "wazuh",
+                  "title": "配送先を確認"
+                }
+              ],
+              "intent_id": "配送状況（更新）",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 1,
+                "info": 1,
+                "low": 0,
+                "medium": 1,
+                "unknown": 0
+              },
+              "status": "created",
+              "unverified_run_count": 0,
+              "unverified_run_ids": [],
+              "verified_run_count": 2
+            },
+            {
+              "campaign_id": "retry",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 1,
+              "finding_count_status": "complete",
+              "finding_excerpt": [
+                {
+                  "finding_id": "retry-private",
+                  "severity": "high",
+                  "source": "notion",
+                  "title": "再配送の担当者メモ"
+                }
+              ],
+              "intent_id": "再配送受付",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 1,
+                "info": 0,
+                "low": 0,
+                "medium": 0,
+                "unknown": 0
+              },
+              "status": "created",
+              "unverified_run_count": 0,
+              "unverified_run_ids": [],
+              "verified_run_count": 1
+            },
+            {
+              "campaign_id": "returns",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 1,
+              "finding_count_status": "partial",
+              "finding_excerpt": [
+                {
+                  "finding_id": "returns",
+                  "severity": "low",
+                  "source": "wazuh",
+                  "title": "受付済み"
+                }
+              ],
+              "intent_id": "返品受付",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 0,
+                "info": 0,
+                "low": 1,
+                "medium": 0,
+                "unknown": 0
+              },
+              "status": "created",
+              "unverified_run_count": 1,
+              "unverified_run_ids": [
+                "pending-return"
+              ],
+              "verified_run_count": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "total": 3
+        },
+        "visible_total_in_chromium": {
+          "heading": "案件一覧 3 件",
+          "result": "passed"
+        },
+        "manual_bb": {
+          "case_id": "TC-UPDATED-OPERATOR",
+          "actions": [
+            {
+              "id": "open",
+              "kind": "navigate",
+              "path": "/"
+            },
+            {
+              "id": "delivery",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "配送状況（更新） 作成済み 最終実行2026/11/23 00:00:00 検知3 件"
+              }
+            },
+            {
+              "id": "return",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            }
+          ],
+          "checks": [
+            {
+              "acceptanceRef": "AC-OPERATOR-COUNT",
+              "text": "配送状況の件数が表示区分に一致する",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況（更新） 作成済み 最終実行2026/11/23 00:00:00 検知3 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-OTHER",
+              "text": "別の表示区分の件数は出ない",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況（更新） 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-LEVEL",
+              "text": "運用者が重要度別リンクを参照できる",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "link",
+                "name": "高 1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-ADDED",
+              "text": "再配送受付は差分反映後に表示される",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "再配送受付 作成済み 最終実行2026/11/23 00:00:00 検知1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-OLD",
+              "text": "更新前の案件名と件数が消える",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-PARTIAL",
+              "text": "返品受付は一部未集計と表示される",
+              "kind": "visible",
+              "afterActionId": "return",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            },
+            {
+              "acceptanceRef": "AC-OPERATOR-RUN",
+              "text": "運用者が未集計の実行を開ける",
+              "kind": "visible",
+              "afterActionId": "return",
+              "locator": {
+                "role": "link",
+                "name": "未集計の実行を確認 pending-return"
+              }
+            }
+          ]
+        },
+        "result_on_both_revisions": "passed",
+        "checks": 7
+      },
+      "blue": {
+        "rows": {
+          "campaigns": [
+            {
+              "campaign_id": "delivery",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 2,
+              "finding_count_status": "complete",
+              "intent_id": "配送状況（更新）",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "status": "created",
+              "unverified_run_count": 0,
+              "verified_run_count": 2
+            },
+            {
+              "campaign_id": "retry",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 0,
+              "finding_count_status": "complete",
+              "intent_id": "再配送受付",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "status": "created",
+              "unverified_run_count": 0,
+              "verified_run_count": 1
+            },
+            {
+              "campaign_id": "returns",
+              "created_at": "2026-11-23T00:00:00Z",
+              "finding_count": 1,
+              "finding_count_status": "partial",
+              "intent_id": "返品受付",
+              "last_run_at": "2026-11-23T00:00:00Z",
+              "status": "created",
+              "unverified_run_count": 1,
+              "verified_run_count": 1
+            }
+          ],
+          "page": 1,
+          "pages": 1,
+          "total": 3
+        },
+        "visible_total_in_chromium": {
+          "heading": "案件一覧 3 件",
+          "result": "passed"
+        },
+        "manual_bb": {
+          "case_id": "TC-UPDATED-BLUE",
+          "actions": [
+            {
+              "id": "open",
+              "kind": "navigate",
+              "path": "/?view=blue"
+            },
+            {
+              "id": "delivery",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "配送状況（更新） 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "id": "return",
+              "kind": "click",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            }
+          ],
+          "checks": [
+            {
+              "acceptanceRef": "AC-BLUE-COUNT",
+              "text": "配送状況の件数が表示区分に一致する",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況（更新） 作成済み 最終実行2026/11/23 00:00:00 検知2 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-OTHER",
+              "text": "別の表示区分の件数は出ない",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況（更新） 作成済み 最終実行2026/11/23 00:00:00 検知3 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-LEVEL",
+              "text": "Blueでは重要度別リンクを表示しない",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "link",
+                "name": "高 1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-ADDED",
+              "text": "再配送受付は差分反映後に表示される",
+              "kind": "visible",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "再配送受付 作成済み 最終実行2026/11/23 00:00:00 検知0 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-OLD",
+              "text": "更新前の案件名と件数が消える",
+              "kind": "hidden",
+              "afterActionId": "delivery",
+              "locator": {
+                "role": "button",
+                "name": "配送状況 作成済み 最終実行2026/11/23 00:00:00 検知1 件"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-PARTIAL",
+              "text": "返品受付は一部未集計と表示される",
+              "kind": "visible",
+              "afterActionId": "return",
+              "locator": {
+                "role": "button",
+                "name": "返品受付 作成済み 最終実行2026/11/23 00:00:00 検知一部未集計"
+              }
+            },
+            {
+              "acceptanceRef": "AC-BLUE-RUN",
+              "text": "Blueでは未集計の実行IDが表示されない",
+              "kind": "hidden",
+              "afterActionId": "return",
+              "locator": {
+                "role": "link",
+                "name": "未集計の実行を確認 pending-return"
+              }
+            }
+          ]
+        },
+        "result_on_both_revisions": "passed",
+        "checks": 7
+      }
+    }
+  },
+  "existing_python_index": {
+    "first_rust_update": {
+      "checked_at": "2026-12-02T19:22:54.040456+00:00",
+      "mode": "incremental",
+      "rechecked_runs": 0,
+      "removed_runs": 0,
+      "total": 2
+    },
+    "after_edit_and_add": {
+      "checked_at": "2026-12-02T19:23:10.698705+00:00",
+      "mode": "incremental",
+      "rechecked_runs": 2,
+      "removed_runs": 0,
+      "total": 3
+    },
+    "operator_and_blue_rows_match_python": true
+  }
+}

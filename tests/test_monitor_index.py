@@ -310,15 +310,28 @@ def test_reader_keeps_previous_generation_until_commit(store):
     build_index(store)
     before = read_page(store, 1, "operator")
     ledger(store, "r", "new")
-    write_case = monitor_index._write_case
+    checked_at = monitor_index._IndexSource.checked_at
 
-    def observe(*args):
-        write_case(*args)
+    def observe():
+        result = checked_at()
         assert read_page(store, 1, "operator") == before
+        return result
 
-    with patch.object(monitor_index, "_write_case", side_effect=observe):
+    with patch.object(monitor_index._IndexSource, "checked_at", side_effect=observe) as spy:
         build_index(store)
+    spy.assert_called_once_with()
     assert read_page(store, 1, "operator")["campaigns"][0]["campaign_id"] == "new"
+
+
+def test_initial_index_failure_is_retryable(store):
+    ledger(store, "r", "case")
+    with patch.object(store, "read_verified_events", side_effect=PermissionError("fixture")):
+        with pytest.raises(PermissionError):
+            build_index(store)
+    assert not _index_path(store).exists()
+    result = build_index(store)
+    assert result["mode"] == "full" and result["total"] == result["rechecked_runs"] == 1
+    assert read_page(store, 1, "operator")["campaigns"][0]["campaign_id"] == "case"
 
 
 def test_native_reader_snapshot_and_read_only_open(store):

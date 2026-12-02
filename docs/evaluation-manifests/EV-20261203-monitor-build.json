@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.1",
+  "profile": "workflow",
+  "manifest_id": "eval:20261203-monitor-build",
+  "task_id": "20261123-06",
+  "owner": "RNA4219",
+  "purpose": "comparison",
+  "status": "completed",
+  "freeze_date": "2026-12-03",
+  "hypothesis": "初回索引作成後と案件の変更・追加後に、両実装の運用者・Blueの一覧件数、行、順序、表示項目が一致する。",
+  "action_delta": "案件索引のスキーマ作成、キャッシュの差分選別、対象案件の再構築とSQLiteへの公開をRustへ移す。",
+  "negative_control": "担当者用の検知と未集計の実行IDをBlueに表示しない。変更のない再更新で台帳を再検証しない。",
+  "identity": {
+    "legacy": {
+      "label": "Python SQLite writer",
+      "source_path": ".",
+      "source_revision": "6e9679a00a7479de265aa23e205021cad40242e6",
+      "source_sha256": "sha256:05dee9f9a69235beb7570bb0dad5479c289778f864ce882af2a0e1c8c901d2ab",
+      "input_sha256": "sha256:7222f2e13918889d336690cbba781489d154b1bd6df9bf1fa1f4bfbe1a5e2e48"
+    },
+    "candidate": {
+      "label": "Rust SQLite writer",
+      "source_path": ".",
+      "source_revision": "6e9679a00a7479de265aa23e205021cad40242e6+bundle-7c95e0771c62",
+      "source_sha256": "sha256:7c95e0771c62ce7f09dea5e6cc730b1a2dd941edd206e3f3680452cc7a176114",
+      "input_sha256": "sha256:7222f2e13918889d336690cbba781489d154b1bd6df9bf1fa1f4bfbe1a5e2e48"
+    },
+    "runner": {
+      "id": "manual-bb export-e2e, Chromium, AYM localhost monitor",
+      "sha256": "sha256:4a67475268286ae6f93f9c9581fe3568620df93af85b06990487512287cd4f73"
+    }
+  },
+  "evaluation": {
+    "dataset_id": "delivery-return-retry-fixed",
+    "dataset_sha256": "sha256:7222f2e13918889d336690cbba781489d154b1bd6df9bf1fa1f4bfbe1a5e2e48",
+    "measurement_unit": "task",
+    "primary_metric": "matching_api_views",
+    "model_version": "not_used:fixed_ui_qa",
+    "policy_version": "case-list-v5",
+    "configuration": {
+      "views": [
+        "operator",
+        "blue"
+      ],
+      "stages": [
+        "initial",
+        "updated"
+      ],
+      "browser": "Chromium ja-JP UTC",
+      "pass_criteria": "両実装でmanual-bbの4ケース26判定が成功。Chromiumで画面見出しの総数も4回照合。4応答の全行・全項目が一致。確認時刻は各回のCLIと一致。初回・変更後・変更なしの再検証数は4・2・0。"
+    }
+  },
+  "external_mutations": {
+    "registry_frozen": true,
+    "submission_frozen": true
+  },
+  "outcome": {
+    "artifact_path": "../evidence/monitor-build-20261203/results.json",
+    "artifact_sha256": "sha256:258871772ede4d4fbfef4b67a5961c9ad81b08cc69c12409e06685cda44f9c54",
+    "records": 8,
+    "metrics": {
+      "matching_api_views": 4,
+      "manual_checks_per_revision": 26,
+      "heading_checks_per_revision": 4
+    },
+    "error_count": 0,
+    "timeout_count": 0,
+    "crash_count": 0
+  }
+}

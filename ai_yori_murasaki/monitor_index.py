@@ -2,12 +2,10 @@
 from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
-from itertools import chain, groupby, islice
+from itertools import islice
 import json
 import os
-from operator import itemgetter
 from pathlib import Path
-import sqlite3
 from tempfile import TemporaryDirectory
 
 import ijson
@@ -66,33 +64,6 @@ def _catalog_hints(store: Store) -> dict:
     return hints
 
 
-def _setup(db: sqlite3.Connection) -> None:
-    # 個々のDDLも呼び出し元のトランザクションに含める（executescriptは暗黙にcommitする）。
-    for statement in (
-        "CREATE TABLE IF NOT EXISTS meta (checked_at TEXT, total INTEGER)",
-        "CREATE TABLE IF NOT EXISTS cases (id TEXT PRIMARY KEY, created TEXT, row_json TEXT, excerpt TEXT)",
-        "CREATE INDEX IF NOT EXISTS cases_by_date ON cases(created DESC, id)",
-        "CREATE TABLE catalog (rid TEXT PRIMARY KEY, hint TEXT)",
-        "CREATE TABLE catalog_meta (stamp TEXT NOT NULL)",
-        "CREATE TABLE run_cache (rid TEXT PRIMARY KEY, cid TEXT, inputs TEXT, objects TEXT, part TEXT)",
-        "CREATE INDEX runs_by_case ON run_cache(cid, rid)",
-    ):
-        db.execute(statement)
-    db.execute("PRAGMA user_version = 1")
-
-
-def _hints(db, store, full):
-    stamp = json.dumps(file_stamp(store._catalog_path()))
-    if not full and db.execute("SELECT stamp FROM catalog_meta").fetchone() == (stamp,):
-        return dict(db.execute("SELECT rid, hint FROM catalog"))
-    hints = _catalog_hints(store)
-    db.execute("DELETE FROM catalog")
-    db.executemany("INSERT INTO catalog VALUES (?, ?)", hints.items())
-    db.execute("DELETE FROM catalog_meta")
-    db.execute("INSERT INTO catalog_meta VALUES (?)", (stamp,))
-    return hints
-
-
 def _pack(part: CampaignSummary) -> str:
     from .server import _project_finding
     # 照合用の元のfinding_idは辞書のキーに残し、値は一覧で公開する項目だけを保存する。
@@ -108,10 +79,14 @@ def _pack(part: CampaignSummary) -> str:
     }, ensure_ascii=False)
 
 
+def _include_part(summary, data):
+    summary.include(CampaignSummary(**json.loads(data)))
+
+
 def _combined_summary(parts):
     summary = CampaignSummary()
     for data in parts:
-        summary.include(CampaignSummary(**json.loads(data)))
+        _include_part(summary, data)
     return summary
 
 
@@ -125,24 +100,6 @@ def _blue_counts(cid, summary):
     from .server import _project_campaign
     row = _project_campaign(cid, summary.diagnostics_only(), "blue")
     return {key: row[key] for key in _COUNT_FIELDS}
-
-
-
-
-def _write_case(db, cid, parts):
-    from .decision_view import series_position
-    from .server import _project_campaign
-    summary = _combined_summary(parts)
-    row = _project_campaign(cid, summary)
-    row["blue_counts"] = _blue_counts(cid, summary)
-    row["unverified_run_ids"] = row["unverified_run_ids"][:4]
-    excerpt = list(islice(summary.findings.values(), 4))
-    db.execute("INSERT OR REPLACE INTO cases VALUES (?, ?, ?, ?)", (
-        cid, row["created_at"] or "", json.dumps(row, ensure_ascii=False),
-        json.dumps(excerpt, ensure_ascii=False)))
-    position = series_position(summary.campaign)
-    if position:
-        db.execute("INSERT INTO case_series VALUES (?, ?, ?, ?)", (cid, *position))
 
 
 def run_file_stamps(folder):
@@ -160,103 +117,90 @@ def needs_index(store):
             (runs.is_dir() and next(islice(runs.iterdir(), 1000, None), None) is not None))
 
 
-def _refresh(store, db, full):
-    version = db.execute("PRAGMA user_version").fetchone()[0]
-    if version == 0:
-        _setup(db)
-        full = True
-    elif version not in range(1, _PROJECTION_VERSION + 1):
-        raise DataError("未知のモニター索引形式です")
-    if version < 2:
-        db.execute("CREATE TABLE case_series (cid TEXT PRIMARY KEY, family TEXT, moment TEXT, dated INTEGER)")
-        db.execute("CREATE INDEX series_by_time ON case_series(family, moment, cid)")
-    if version < _PROJECTION_VERSION:
-        db.execute(f"PRAGMA user_version = {_PROJECTION_VERSION}")
-    hints = _hints(db, store, full)
-    runs = _safe_join(store.workspace, "runs")
-    objects = _safe_join(store.workspace, "objects")
-    ids = set(hints)
-    if runs.exists():
-        ids.update(path.name for path in runs.iterdir() if path.is_dir() and ID_RE.fullmatch(path.name))
+class _IndexSource:
+    """既存の台帳検証、ファイル属性、表示区分別の集計を索引作成側と共有する。"""
 
-    previous = {}
-    if full:
-        db.execute("DELETE FROM run_cache")
-    else:
-        previous = {rid: (cid, inputs, refs) for rid, cid, inputs, refs in
-                    db.execute("SELECT rid, cid, inputs, objects FROM run_cache")}
-    refresh_projection = set()
-    if not full and version < _PROJECTION_VERSION:
-        refresh_projection = {rid for rid, part in db.execute("SELECT rid, part FROM run_cache")
-                              if _needs_projection_refresh(part)}
-    affected = set()
-    verified = 0
-    object_stamps = {}
+    def __init__(self, store):
+        self.store = store
+        self.runs = _safe_join(store.workspace, "runs")
+        self.objects = _safe_join(store.workspace, "objects")
+        self._stamps = {}
 
-    def refs_stamp(refs):
-        result = {}
+    def catalog_stamp(self) -> str:
+        return json.dumps(file_stamp(self.store._catalog_path()))
+
+    def catalog_hints(self) -> dict:
+        return _catalog_hints(self.store)
+
+    def disk_runs(self) -> list[str]:
+        if not self.runs.exists():
+            return []
+        return [path.name for path in self.runs.iterdir() if path.is_dir() and ID_RE.fullmatch(path.name)]
+
+    def run_inputs(self, rid: str, hint) -> str:
+        return json.dumps([hint, run_file_stamps(self.runs / rid)])
+
+    def _refs_stamp(self, refs) -> str:
+        stamps = {}
         for sha in sorted(refs):
-            if sha not in object_stamps:
-                object_stamps[sha] = file_stamp(objects / (sha + ".json"))
-            result[sha] = object_stamps[sha]
-        return json.dumps(result)
+            if sha not in self._stamps:
+                self._stamps[sha] = file_stamp(self.objects / (sha + ".json"))
+            stamps[sha] = self._stamps[sha]
+        return json.dumps(stamps)
 
-    for rid in sorted(ids):
-        files = run_file_stamps(runs / rid)
-        inputs = json.dumps([hints.get(rid), files])
-        old = previous.pop(rid, None)
-        if (old and rid not in refresh_projection and inputs == old[1]
-                and (old[2] == "{}" or old[2] == refs_stamp(json.loads(old[2])))):
-            continue
-        refs = set()
-        cid, part = summarize_run(store, rid, hints.get(rid), refs, strict_io=True)
-        verified += 1
-        db.execute("INSERT OR REPLACE INTO run_cache VALUES (?, ?, ?, ?, ?)",
-                   (rid, cid, inputs, refs_stamp(refs), _pack(part)))
-        if not full:
-            affected.add(cid)
-            if old:
-                affected.add(old[0])
-    for rid, (cid, _, _) in previous.items():
-        affected.add(cid)
-        db.execute("DELETE FROM run_cache WHERE rid = ?", (rid,))
+    def cached_objects(self, saved: str) -> str:
+        return self._refs_stamp(json.loads(saved))
 
-    if full or version < _PROJECTION_VERSION:
-        db.execute("DELETE FROM case_series")
-        db.execute("DELETE FROM cases")
-        rows = db.execute("SELECT cid, part FROM run_cache ORDER BY cid, rid")
-        for cid, group in groupby(rows, key=itemgetter(0)):
-            _write_case(db, cid, map(itemgetter(1), group))
-    else:
-        for cid in affected:
-            db.execute("DELETE FROM case_series WHERE cid = ?", (cid,))
-            db.execute("DELETE FROM cases WHERE id = ?", (cid,))
-            rows = db.execute("SELECT part FROM run_cache WHERE cid = ? ORDER BY rid", (cid,))
-            first = rows.fetchone()
-            if first is not None:
-                _write_case(db, cid, map(itemgetter(0), chain((first,), rows)))
-    total = db.execute("SELECT count(*) FROM cases").fetchone()[0]
-    stamp = datetime.now(timezone.utc).isoformat(timespec="microseconds")
-    db.execute("DELETE FROM meta")
-    db.execute("INSERT INTO meta VALUES (?, ?)", (stamp, total))
-    return {"total": total, "checked_at": stamp, "mode": "full" if full else "incremental",
-            "rechecked_runs": verified, "removed_runs": len(previous)}
+    def verify_run(self, rid: str, hint):
+        refs: set = set()
+        cid, part = summarize_run(self.store, rid, hint, refs, strict_io=True)
+        return cid, self._refs_stamp(refs), _pack(part)
+
+    new_summary = staticmethod(CampaignSummary)
+    include_part = staticmethod(_include_part)
+    needs_projection_refresh = staticmethod(_needs_projection_refresh)
+
+    @staticmethod
+    def case_fields(cid, summary):
+        from .decision_view import series_position
+        from .server import _campaign_fields
+
+        fields = _campaign_fields(cid, summary)
+        blue_counts = _campaign_fields(cid, summary.diagnostics_only(), "blue")[1]
+        keys = ("finding_id", "severity", "title", "source")
+        excerpt = [tuple(item.get(key) if isinstance(item.get(key), str) else None for key in keys)
+                   for item in islice(summary.findings.values(), 4)]
+        return fields, blue_counts, excerpt, series_position(summary.campaign)
+
+    @staticmethod
+    def checked_at() -> str:
+        return datetime.now(timezone.utc).isoformat(timespec="microseconds")
 
 
 def build_index(store: Store, *, full: bool = False) -> dict:
+    from ._intake_index import build_monitor_index
+
     target = _index_path(store)
     store.trusted_root.mkdir(parents=True, exist_ok=True)
+
     with store.lock(), TemporaryDirectory(dir=store.trusted_root) as tmpdir:
         existing = target.exists()
         database = target if existing else Path(tmpdir) / "index.sqlite"
-        with closing(sqlite3.connect(database)) as db, db:
-            # 長い全件再検証中にも読者は直前にcommitされた世代を読める。
-            db.execute("PRAGMA journal_mode = WAL")
-            db.execute("BEGIN IMMEDIATE")
-            result = _refresh(store, db, full)
+
+        total, stamp, was_full, checked, removed = build_monitor_index(
+            database, full, _PROJECTION_VERSION, _IndexSource(store),
+        )
+
         if not existing:
             os.replace(database, target)
-    return result
+
+    return {
+        "total": total,
+        "checked_at": stamp,
+        "mode": "full" if was_full else "incremental",
+        "rechecked_runs": checked,
+        "removed_runs": removed,
+    }
 
 
 def read_page_json(store: Store, page: int, view: str) -> bytes | None:
