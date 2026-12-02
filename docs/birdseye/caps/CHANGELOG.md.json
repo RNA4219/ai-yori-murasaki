@@ -2,7 +2,7 @@
   "id": "CHANGELOG.md",
   "role": "history",
   "public_api": [],
-  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。",
+  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。テスト用アカウント選択画面の変更は0058に記録する。",
   "deps_out": [
     "docs/NOTION-IMPORT.md",
     "docs/SOURCES.md",
@@ -125,13 +125,13 @@
     "tests/test_wazuh_live.py",
     "tests/test_wazuh_smoke.py"
   ],
-  "source_sha256": "9a507a34be4688d749b832adbdfdc68c0296a16d97e033cb3b31f3b258906e70",
-  "generated_at": "00077",
+  "source_sha256": "a48878fbbf0ac2bff2899996b5f8373d101853323ddc347fdac8ff57b8eb271e",
+  "generated_at": "00078",
   "review": {
-    "reviewed_at": "2026-12-02T13:22:07+00:00",
+    "reviewed_at": "2026-12-02T16:00:05+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "9a507a34be4688d749b832adbdfdc68c0296a16d97e033cb3b31f3b258906e70",
-    "summary_sha256": "24004c53ffe01b5f1ef3d490d37e8769749e72be0173c44a1d59e20a4fc9d4c7",
-    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
+    "source_sha256": "a48878fbbf0ac2bff2899996b5f8373d101853323ddc347fdac8ff57b8eb271e",
+    "summary_sha256": "86ae7e448f05ea7a81412851f3503ad1d943f23c8864d0b1fc421250cb73a26d",
+    "scope": "テスト用アカウントの表示、操作の区分、受入試験の参照を原文と照合。"
   }
 }
