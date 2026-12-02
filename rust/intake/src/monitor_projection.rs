@@ -140,32 +140,65 @@ type OperatorFields = (
     Option<std::collections::BTreeMap<String, u64>>,
 );
 type LiveFields = (Common, Counts, Option<OperatorFields>);
+type SeriesPosition = (String, String, bool);
+pub(super) type IndexedFields = (
+    LiveFields,
+    Counts,
+    Vec<[Option<String>; 4]>,
+    Option<SeriesPosition>,
+);
+type IndexRecord = (String, String, String, Option<SeriesPosition>);
 
-fn live_row(fields: LiveFields) -> Value {
-    let (
-        (campaign_id, intent_id, status, created_at, last_run_at),
-        (finding_count, finding_count_status, verified_run_count, unverified_run_count),
-        extra,
-    ) = fields;
-
-    let mut row = json!({
-        "campaign_id": campaign_id,
-        "intent_id": intent_id,
-        "status": status,
-        "created_at": created_at,
-        "last_run_at": last_run_at,
+fn counts_json(counts: Counts) -> Value {
+    let (finding_count, finding_count_status, verified_run_count, unverified_run_count) = counts;
+    json!({
         "finding_count": finding_count,
         "finding_count_status": finding_count_status,
         "verified_run_count": verified_run_count,
         "unverified_run_count": unverified_run_count,
-    });
+    })
+}
 
+fn live_row(fields: LiveFields) -> Value {
+    let ((campaign_id, intent_id, status, created_at, last_run_at), counts, extra) = fields;
+    let mut row = counts_json(counts);
+    row["campaign_id"] = campaign_id.into();
+    row["intent_id"] = intent_id.into();
+    row["status"] = status.into();
+    row["created_at"] = created_at.into();
+    row["last_run_at"] = last_run_at.into();
     if let Some((ids, levels)) = extra {
         row["unverified_run_ids"] = json!(ids);
         row["severity_counts"] = json!(levels);
     }
 
     row
+}
+
+pub(super) fn index_record(fields: IndexedFields) -> IndexRecord {
+    let ((common, counts, mut operator), blue_counts, items, position) = fields;
+    let created = common.3.clone().unwrap_or_default();
+    if let Some((ids, _)) = &mut operator {
+        ids.truncate(4);
+    }
+    let mut row = live_row((common, counts, operator));
+    row["blue_counts"] = counts_json(blue_counts);
+    let excerpt: Vec<Value> = items
+        .into_iter()
+        .map(|item| {
+            EXCERPT_KEYS
+                .into_iter()
+                .zip(item)
+                .map(|(key, value)| (key, Value::from(value)))
+                .collect()
+        })
+        .collect();
+    (
+        created,
+        row.to_string(),
+        Value::Array(excerpt).to_string(),
+        position,
+    )
 }
 
 #[pyfunction]

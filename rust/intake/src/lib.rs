@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+mod monitor_build;
 mod monitor_projection;
 mod monitor_read;
 
@@ -64,6 +65,10 @@ fn register(
 
 #[pymodule]
 fn _intake_index(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_function(wrap_pyfunction!(
+        monitor_build::build_monitor_index,
+        module
+    )?)?;
     module.add_class::<monitor_read::MonitorReader>()?;
     module.add(
         "StaleProjection",

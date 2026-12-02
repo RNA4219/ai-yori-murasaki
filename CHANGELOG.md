@@ -14,6 +14,8 @@ Keep a Changelog の区分で管理する。記録には既存最大番号 +1 �
 
 ### Changed
 
+- 0062 — 2026-12-03。案件一覧の索引作成と差分更新をRustへ移した。既存の索引を引き継ぎ、案件を追加・更新した後も運用者とBlueの件数・表示項目が一致することを確認した。[Task 20261123-06](docs/tasks/TASK.incremental-monitor-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-06.md#rust移行後の案件一覧)
+
 - 0061 — 2026-12-03。案件一覧のJSON整形をRustへ移した。運用者とBlueの表示項目と件数を、索引の有無を含めて照合した。[Task 20261123-04](docs/tasks/TASK.monitor-index-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-04.md#案件一覧のjson整形)
 
 - 0060 — 2026-12-03。モニターの案件一覧と詳細が使う索引読み取りをRustに移した。末尾に近いページは索引の末尾側から取得する。[Task 20261123-04](docs/tasks/TASK.monitor-index-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-04.md)
