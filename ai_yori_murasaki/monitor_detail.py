@@ -3,7 +3,6 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from functools import cached_property
 import json
-import sqlite3
 
 from .jsonio import DataError
 from .monitor_index import _PROJECTION_VERSION, _index_path, needs_index, run_file_stamps
@@ -78,37 +77,28 @@ class DetailSelection:
     previous: IndexedCase | None
 
 
-def _case(db, store, cid):
-    runs = dict(db.execute("SELECT rid, inputs FROM run_cache WHERE cid = ? ORDER BY rid", (cid,)))
-    if not runs:
-        raise KeyError(cid)
-    return IndexedCase(store, cid, runs)
-
-
 def read_selection(store, cid, *, compare=False, selected=None, check_membership=False) -> DetailSelection | None:
     path = _index_path(store)
     if not path.exists():
         if needs_index(store):
             raise IndexUpdateRequired("案件索引の作成が必要です")
         return None
-    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        db.execute("BEGIN")
-        if db.execute("PRAGMA user_version").fetchone()[0] not in range(2, _PROJECTION_VERSION + 1):
+    from ._intake_index import MonitorReader
+
+    with closing(MonitorReader(path)) as reader:
+        if reader.version not in range(2, _PROJECTION_VERSION + 1):
             raise IndexUpdateRequired("案件索引の更新が必要です")
         if check_membership:
-            indexed_stamp = db.execute("SELECT stamp FROM catalog_meta").fetchone()
-            if indexed_stamp != (json.dumps(file_stamp(store._catalog_path())),):
+            stamp = reader.catalog_stamp()
+            if stamp != json.dumps(file_stamp(store._catalog_path())):
                 raise IndexUpdateRequired("実行の一覧が変更されています")
-        current = _case(db, store, cid)
-        candidates = ()
-        if compare:
-            row = db.execute("SELECT family, moment FROM case_series WHERE cid = ? AND dated = 1",
-                             (cid,)).fetchone()
-            if row:
-                candidates = tuple(r[0] for r in db.execute(
-                    "SELECT cid FROM case_series WHERE family = ? AND moment = "
-                    "(SELECT max(moment) FROM case_series WHERE family = ? AND moment < ?) ORDER BY cid",
-                    (row[0], *row)))
-        previous_id = candidates[0] if len(candidates) == 1 else selected
-        previous = _case(db, store, previous_id) if previous_id in candidates else None
-        return DetailSelection(current, candidates, previous)
+        current, candidates, previous = reader.selection(cid, compare, selected)
+        if not current:
+            raise KeyError(cid)
+        if previous is not None and not previous[1]:
+            raise KeyError(previous[0])
+        return DetailSelection(
+            IndexedCase(store, cid, dict(current)),
+            tuple(candidates),
+            IndexedCase(store, previous[0], dict(previous[1])) if previous is not None else None,
+        )

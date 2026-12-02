@@ -1,0 +1,39 @@
+{
+  "unit": "milliseconds",
+  "statistic": "median",
+  "samples_per_implementation": 31,
+  "columns": [
+    "Python",
+    "Rust"
+  ],
+  "results": {
+    "blue-1": [
+      129.938,
+      102.667
+    ],
+    "blue-1000": [
+      142.017,
+      129.843
+    ],
+    "blue-2000": [
+      78.956,
+      34.995
+    ],
+    "operator-1": [
+      34.817,
+      33.852
+    ],
+    "operator-1000": [
+      56.632,
+      46.513
+    ],
+    "operator-2000": [
+      68.425,
+      33.709
+    ],
+    "detail-one": [
+      36.171,
+      35.486
+    ]
+  }
+}

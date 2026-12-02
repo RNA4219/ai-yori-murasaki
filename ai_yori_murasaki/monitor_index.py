@@ -277,23 +277,20 @@ def read_page(store: Store, page: int, view: str) -> dict | None:
     path = _index_path(store)
     if not path.exists():
         return None
-    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
-        db.execute("BEGIN")
-        checked_at, total = db.execute("SELECT checked_at, total FROM meta").fetchone()
-        pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
-        page = min(page, pages)
-        query = "SELECT row_json, excerpt FROM cases ORDER BY created DESC, id LIMIT ? OFFSET ?"
+    from ._intake_index import MonitorReader
+
+    with closing(MonitorReader(path)) as reader:
+        checked_at, total, page, pages, rows = reader.page(page, PAGE_SIZE, view == "operator")
+        version = reader.version
         campaigns = []
-        version = db.execute("PRAGMA user_version").fetchone()[0]
-        for data, excerpt in db.execute(query, (PAGE_SIZE, (page-1)*PAGE_SIZE)):
+        for data, excerpt in rows:
             row = json.loads(data)
             blue_counts = row.pop("blue_counts", None)
             if version != _PROJECTION_VERSION:
                 from .monitor_detail import IndexUpdateRequired
                 if view == "operator" or version not in range(1, _PROJECTION_VERSION):
                     raise IndexUpdateRequired("案件索引の公開項目を更新してください")
-                parts = [part for part, in db.execute("SELECT part FROM run_cache WHERE cid = ? ORDER BY rid",
-                                                       (row["campaign_id"],))]
+                parts = reader.legacy_parts(row["campaign_id"])
                 if not parts or any(_needs_projection_refresh(part) for part in parts):
                     raise IndexUpdateRequired("Blue の案件集計を更新してください")
                 blue_counts = _blue_counts(row["campaign_id"], _combined_summary(parts))
