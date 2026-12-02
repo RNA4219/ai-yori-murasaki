@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.1",
+  "profile": "workflow",
+  "manifest_id": "eval:20261203-monitor-json",
+  "task_id": "20261123-04",
+  "owner": "RNA4219",
+  "purpose": "comparison",
+  "status": "completed",
+  "freeze_date": "2026-12-03",
+  "hypothesis": "案件一覧をRustでJSON化した後も、運用者とBlueの各応答と画面の公開範囲が一致する。",
+  "action_delta": "案件一覧の行の整形とHTTP本文の生成をRustに移す。",
+  "negative_control": "配送の検知は運用者2件・Blue1件。Blueの画面には運用者用の重要度リンクと未集計の実行IDを出さない。",
+  "identity": {
+    "legacy": {
+      "label": "Python projection",
+      "source_path": ".",
+      "source_revision": "ea67c2ec7197cd074175d2523531c618bfe44758",
+      "source_sha256": "sha256:331794ec4b6b137f743426d577f36588a4b90a146d1c188c6715b7351a682a96",
+      "input_sha256": "sha256:512ded4493805237e947c8863d628d356c4b4565e36c7c2716b3fcc98d839dbe"
+    },
+    "candidate": {
+      "label": "Rust projection",
+      "source_path": ".",
+      "source_revision": "ea67c2ec7197cd074175d2523531c618bfe44758+bundle-b7056b0a6ada",
+      "source_sha256": "sha256:b7056b0a6ada7a914f54aedd7773a396549b39b4adc0f30bb3ef4584a9987984",
+      "input_sha256": "sha256:512ded4493805237e947c8863d628d356c4b4565e36c7c2716b3fcc98d839dbe"
+    },
+    "runner": {
+      "id": "manual-bb export-e2e + Chromium; paired localhost HTTP handlers",
+      "sha256": "sha256:a298c24a177c3deb0b74f044c03bf965e2669fd3c86d5290fc660e2563d886a3"
+    }
+  },
+  "evaluation": {
+    "dataset_id": "fixed-delivery-and-return-cases",
+    "dataset_sha256": "sha256:512ded4493805237e947c8863d628d356c4b4565e36c7c2716b3fcc98d839dbe",
+    "measurement_unit": "task",
+    "primary_metric": "matching_http_responses",
+    "model_version": "not_used:fixed_ui_qa",
+    "policy_version": "case-list-v5",
+    "configuration": {
+      "views": [
+        "operator",
+        "blue"
+      ],
+      "index": [
+        "present",
+        "absent"
+      ],
+      "pages": [
+        "1",
+        "999",
+        "unpaged"
+      ],
+      "manual_checks_per_view": 5,
+      "browser": "Chromium ja-JP UTC",
+      "pass_criteria": "HTTP 12/12 byte-equal; manual-bb 2/2 on each revision; all ten checks pass on each revision"
+    }
+  },
+  "external_mutations": {
+    "registry_frozen": true,
+    "submission_frozen": true
+  },
+  "outcome": {
+    "artifact_path": "../evidence/monitor-json-20261203/results.json",
+    "artifact_sha256": "sha256:5564e937d2bc02b28af95bdd7ba496b4ecffa7adc3ec134af53df0f207e22085",
+    "records": 16,
+    "metrics": {
+      "matching_http_responses": 12
+    },
+    "error_count": 0,
+    "timeout_count": 0,
+    "crash_count": 0
+  }
+}

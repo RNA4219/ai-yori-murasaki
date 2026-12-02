@@ -20,10 +20,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
-from .jsonio import DataError, canonical, loads
+from .jsonio import DataError, MAX_JSON_BYTES, canonical, loads
 from .runtime import Runtime
 from .monitor_summary import CampaignSummary, campaign_summaries
 from .monitor_detail import IndexUpdateRequired, read_selection
+from .monitor_index import _BLUE_CASE_FIELDS, _COUNT_FIELDS
 from .storage import Store, read_regular_bytes, sanitize
 from . import lab_metrics
 from . import monitor_auth
@@ -198,24 +199,38 @@ def _project_run(run: dict, store=None, *, verified_events=None) -> dict:
     }
 
 
-def _project_campaign(cid: str, summary: CampaignSummary, view: str = "operator", *,
-                      secrets: tuple[str, ...] = ()) -> dict:
+def _campaign_fields(cid: str, summary: CampaignSummary, view: str = "operator", *,
+                     secrets: tuple[str, ...] = ()) -> tuple:
     campaign = summary.campaign
     display = partial(_safe_str, secrets=secrets)
-    return {
-        "campaign_id": display(cid),
-        "intent_id": display(campaign.get("intent_id")),
-        "status": display(campaign.get("status")),
-        "created_at": display(campaign.get("created_at")),
-        "last_run_at": display(summary.last_run_at) or None,
-        "finding_count": len(summary.findings) if summary.status != "unavailable" else None,
-        "finding_count_status": summary.status,
-        "verified_run_count": summary.verified_runs,
-        "unverified_run_count": len(summary.pending_runs),
-        **({"unverified_run_ids": [display(rid) for rid in summary.pending_runs], "severity_counts": summary.severity_counts()}
-           if view == "operator" else {}),
-    }
+    common = (
+        display(cid),
+        display(campaign.get("intent_id")),
+        display(campaign.get("status")),
+        display(campaign.get("created_at")),
+        display(summary.last_run_at) or None,
+    )
+    counts = (
+        len(summary.findings) if summary.status != "unavailable" else None,
+        summary.status,
+        summary.verified_runs,
+        len(summary.pending_runs),
+    )
+    operator = (
+        [display(rid) for rid in summary.pending_runs],
+        summary.severity_counts(),
+    ) if view == "operator" else None
+    return common, counts, operator
 
+
+def _project_campaign(cid: str, summary: CampaignSummary, view: str = "operator", *,
+                      secrets: tuple[str, ...] = ()) -> dict:
+    common, counts, operator = _campaign_fields(cid, summary, view, secrets=secrets)
+    fields = dict(zip(_BLUE_CASE_FIELDS, common))
+    fields.update(zip(_COUNT_FIELDS, counts))
+    if operator is not None:
+        fields["unverified_run_ids"], fields["severity_counts"] = operator
+    return fields
 
 def _project_finding(obj: dict, secrets: tuple[str, ...] = (), *, limit: int = 256) -> dict:
     return {key: _safe_str(obj.get(key), limit, secrets=secrets)
@@ -518,7 +533,12 @@ def _project_agent_rsi(store: Store, campaign_id: str) -> list[dict]:
 # request handling
 # --------------------------------------------------------------------------- #
 def _json_response(status: int, payload: dict) -> tuple[int, dict, bytes]:
-    body = canonical(payload)
+    return _json_bytes_response(status, canonical(payload))
+
+
+def _json_bytes_response(status: int, body: bytes) -> tuple[int, dict, bytes]:
+    if len(body) > MAX_JSON_BYTES:
+        raise DataError("JSON input exceeds size limit")
     if len(body) > MAX_RESPONSE_BYTES:
         body = canonical({"error": "response_too_large"})
         status = 500
@@ -847,28 +867,25 @@ def _handle(runtime: Runtime, method: str, path: str, query: dict[str, str],
                 return _error(409, "source_unavailable")
 
         if name == "campaigns":
-            if "page" in query:
-                from .monitor_index import PAGE_SIZE, needs_index, read_page
+            from ._intake_index import live_page_json
+            from .monitor_index import PAGE_SIZE, needs_index, read_page_json
 
+            pagination = None
+            if "page" in query:
                 value = query["page"]
                 if not re.fullmatch(r"[1-9][0-9]{0,8}", value):
                     return _error(400, "invalid_page")
                 page = int(value)
-                result = read_page(store, page, view)
-                if result is not None:
-                    return _json_response(200, result)
+                body = read_page_json(store, page, view)
+                if body is not None:
+                    return _json_bytes_response(200, body)
                 if needs_index(store):
                     return _error(409, "monitor_index_required")
-            campaigns = [_project_campaign(cid, summary, view, secrets=store.secrets)
-                          for cid, summary in campaign_summaries(store, include_csv=view == "operator").items()]
-            campaigns.sort(key=lambda c: not c["created_at"])
-            if "page" in query:
-                total = len(campaigns)
-                pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
-                page = min(page, pages)
-                return _json_response(200, {"campaigns": campaigns[(page-1)*PAGE_SIZE:page*PAGE_SIZE],
-                                            "total": total, "page": page, "pages": pages, "checked_at": None})
-            return _json_response(200, {"campaigns": campaigns})
+                pagination = (page, PAGE_SIZE)
+            summaries = campaign_summaries(store, include_csv=view == "operator")
+            fields = [_campaign_fields(cid, summary, view, secrets=store.secrets)
+                      for cid, summary in summaries.items()]
+            return _json_bytes_response(200, live_page_json(fields, pagination))
 
         if name == "campaign_relations":
             if view == "blue":

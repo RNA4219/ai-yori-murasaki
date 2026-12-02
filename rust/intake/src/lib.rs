@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
+mod monitor_projection;
 mod monitor_read;
 
 use pyo3::exceptions::PyOSError;
@@ -64,6 +65,16 @@ fn register(
 #[pymodule]
 fn _intake_index(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<monitor_read::MonitorReader>()?;
+    module.add(
+        "StaleProjection",
+        module
+            .py()
+            .get_type::<monitor_projection::StaleProjection>(),
+    )?;
+    module.add_function(wrap_pyfunction!(
+        monitor_projection::live_page_json,
+        module
+    )?)?;
     module.add_function(wrap_pyfunction!(register, module)?)?;
     module.add_function(wrap_pyfunction!(link, module)?)?;
     module.add_function(wrap_pyfunction!(search, module)?)?;
