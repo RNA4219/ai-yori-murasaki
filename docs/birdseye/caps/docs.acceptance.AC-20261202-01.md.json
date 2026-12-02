@@ -2,7 +2,7 @@
   "id": "docs/acceptance/AC-20261202-01.md",
   "role": "doc",
   "public_api": [],
-  "summary": "ローカル HTTPS モニターのメール登録、許可外アカウントからの再試行、追加認証と復旧の検収。署名付きテストアカウントで実行した Chromium、manual-bb、Python の結果を記録する。",
+  "summary": "ローカル HTTPS モニターのメール登録、許可外アカウントからの再試行、追加認証と復旧の検収。署名付きテストアカウントで実行した Chromium、manual-bb、Python の結果を記録する。テスト用アカウント5件の表示と、独立したキャンセル・一時エラー操作も確認する。",
   "deps_out": [
     "docs/requirements/GOOGLE-MONITOR-SSO.md",
     "docs/tasks/TASK.monitor-registration-12-02-2026.md"
@@ -16,16 +16,17 @@
   ],
   "risks": [],
   "tests": [
+    "tests/browser/google-sso.browser.mjs",
     "tests/browser/monitor-registration.browser.mjs",
     "tests/test_monitor_factors.py"
   ],
-  "source_sha256": "6c493bf7fbe19444836f8dcd5fa4e226d51727ce832836358984337c23153ddf",
-  "generated_at": "00077",
+  "source_sha256": "734281c284cc5a0d54f664b530a03d583f8d4edce3006df74fdd656fd9f547bd",
+  "generated_at": "00078",
   "review": {
-    "reviewed_at": "2026-12-02T13:22:07+00:00",
+    "reviewed_at": "2026-12-02T16:00:05+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "6c493bf7fbe19444836f8dcd5fa4e226d51727ce832836358984337c23153ddf",
-    "summary_sha256": "d74ccc6089b0c68e21150af329ebbe2b3d59648ba77904cfefad6a788f569408",
-    "scope": "メール登録、追加認証、復旧の手順・検収と、原文・要約・参照先の対応を照合。"
+    "source_sha256": "734281c284cc5a0d54f664b530a03d583f8d4edce3006df74fdd656fd9f547bd",
+    "summary_sha256": "d289d48f95f8a1594c7d599b42aba0bdfba9bb0d44fa641578f8e905ff395c0f",
+    "scope": "テスト用アカウントの表示、操作の区分、受入試験の参照を原文と照合。"
   }
 }

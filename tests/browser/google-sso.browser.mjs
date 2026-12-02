@@ -4,6 +4,37 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {chromium} from 'playwright';
 
+async function checkPicker(page) {
+  const accounts = [
+    { label: "許可した利用者", email: "member@studio.example" },
+    { label: "未許可の利用者", email: "member@other.example" },
+    { label: "ドメインのみ一致", email: "member@studio.example" },
+    { label: "利用者IDのみ一致", email: "member@other.example" },
+    { label: "未確認のメール", email: "member@studio.example" },
+  ];
+
+  const accountRegion = page.getByRole("region", { name: "アカウント", exact: true });
+  const operationRegion = page.getByRole("region", { name: "テスト操作", exact: true });
+
+  const accountLinks = accountRegion.getByRole("link");
+  assert.strictEqual(await accountLinks.count(), 5, "account region should have exactly 5 links");
+
+  for (const { label, email } of accounts) {
+    const link = accountRegion.getByRole("link", { name: label, exact: true });
+    assert.strictEqual(await link.count(), 1, `link named ${label} should be unique`);
+    assert.strictEqual(
+      await link.getByText(email, { exact: true }).isVisible(),
+      true,
+      `${label} should show ${email}`
+    );
+  }
+
+  const operationLinks = operationRegion.getByRole("link");
+  assert.strictEqual(await operationLinks.count(), 2, "operation region should have exactly 2 links");
+  assert.strictEqual(await operationLinks.filter({ hasText: "キャンセル" }).count(), 1, "operations should include キャンセル link");
+  assert.strictEqual(await operationLinks.filter({ hasText: "一時エラー" }).count(), 1, "operations should include 一時エラー link");
+}
+
 async function exercise(browser, {monitor, provider}, width, policy) {
   const page = await browser.newPage({
     viewport:{width, height:850}, reducedMotion:'reduce',
@@ -79,6 +110,7 @@ async function exercise(browser, {monitor, provider}, width, policy) {
     await login.focus();
     await page.keyboard.press('Enter');
     await heading('テスト用アカウント選択');
+    await checkPicker(page);
     const authorize = new URL(page.url());
     assert.equal(authorize.origin, provider);
     assert.equal(authorize.searchParams.get('redirect_uri'), monitor + '/auth/google/callback');

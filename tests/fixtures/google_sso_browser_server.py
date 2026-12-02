@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import secrets
 import sys
+from string import Template
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import time
@@ -38,6 +39,11 @@ class Account:
     domain: str
     verified: bool = True
 
+    @property
+    def email(self) -> str:
+        """Read-only email address in the form member@domain."""
+        return f"member@{self.domain}"
+
 
 ACCOUNTS = {
     "allow": Account("許可した利用者", "fixture-member", DOMAIN),
@@ -46,8 +52,32 @@ ACCOUNTS = {
     "subject-only": Account("利用者IDのみ一致", "fixture-member", "other.example"),
     "unverified": Account("未確認のメール", "fixture-member", DOMAIN, False),
 }
-CHOICES = {key: account.label for key, account in ACCOUNTS.items()}
-CHOICES.update({"cancel": "キャンセル", "unavailable": "一時エラー"})
+ACTIONS = {"cancel": "キャンセル", "unavailable": "一時エラー"}
+CHOICES = ACCOUNTS.keys() | ACTIONS.keys()
+PICKER = Template(
+    Path(__file__).with_name("google-account-picker.html").read_text(encoding="utf-8")
+)
+
+
+def render_account_picker(state: str) -> bytes:
+    def href(key: str) -> str:
+        return escape(
+            f"/answer?{urlencode({'state': state, 'choice': key})}"
+        )
+
+    accounts = "".join(
+        f'<li><a href="{href(key)}" aria-labelledby="label-{key}" '
+        f'aria-describedby="email-{key}">'
+        f'<span class="label" id="label-{key}">{escape(account.label)}</span>'
+        f'<span class="email" id="email-{key}">{escape(account.email)}</span>'
+        f"</a></li>"
+        for key, account in ACCOUNTS.items()
+    )
+    actions = "".join(
+        f'<a href="{href(key)}">{escape(label)}</a>'
+        for key, label in ACTIONS.items()
+    )
+    return PICKER.substitute(accounts=accounts, actions=actions).encode("utf-8")
 
 
 class LocalGoogle(GoogleSSO):
@@ -95,7 +125,7 @@ class LocalGoogle(GoogleSSO):
             "nonce": params["nonce"], "sub": account.subject,
         }
         if "email" in params["scope"].split():
-            claims.update(email="member@" + account.domain, hd=account.domain, email_verified=account.verified)
+            claims.update(email=account.email, hd=account.domain, email_verified=account.verified)
         return {"id_token": self.key.sign(claims)}
 
 
@@ -116,14 +146,7 @@ class ChoiceHandler(BaseHTTPRequestHandler):
         if route.path != "/choose":
             self.send_error(404)
             return
-        links = []
-        for choice, label in CHOICES.items():
-            href = "/answer?" + urlencode({"state": state, "choice": choice})
-            links.append(f'<p><a href="{escape(href, quote=True)}">{label}</a></p>')
-        body = ('<!doctype html><html lang="ja"><meta charset="utf-8">'
-                '<meta name="viewport" content="width=device-width, initial-scale=1">'
-                '<title>テスト用アカウント選択</title><h1>テスト用アカウント選択</h1>'
-                + "".join(links) + "</html>").encode("utf-8")
+        body = render_account_picker(state)
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
