@@ -6,6 +6,7 @@ from itertools import islice
 import json
 import os
 from pathlib import Path
+import stat
 from tempfile import TemporaryDirectory
 
 import ijson
@@ -13,7 +14,7 @@ import ijson
 from .jsonio import DataError, MAX_JSON_BYTES, MAX_JSON_DEPTH
 from .monitor_inputs import file_stamp
 from .monitor_summary import CampaignSummary, summarize_run
-from .storage import ID_RE, Store, _is_reparse, _safe_join, redaction_order
+from .storage import ID_RE, Store, _is_reparse_stat, _safe_join, redaction_order
 
 PAGE_SIZE = 50
 _PROJECTION_VERSION = 5
@@ -103,9 +104,13 @@ def _blue_counts(cid, summary):
 
 
 def run_file_stamps(folder):
-    if _is_reparse(folder):
+    try:
+        info = folder.lstat()
+    except FileNotFoundError:
+        return []
+    if _is_reparse_stat(info):
         return ["linked"]
-    if not folder.is_dir():
+    if not stat.S_ISDIR(info.st_mode):
         return []
     return [file_stamp(folder / "events.jsonl"), file_stamp(folder / "manifest.json")]
 
@@ -133,9 +138,12 @@ class _IndexSource:
         return _catalog_hints(self.store)
 
     def disk_runs(self) -> list[str]:
-        if not self.runs.exists():
+        try:
+            entries = os.scandir(self.runs)
+        except FileNotFoundError:
             return []
-        return [path.name for path in self.runs.iterdir() if path.is_dir() and ID_RE.fullmatch(path.name)]
+        with entries:
+            return [entry.name for entry in entries if ID_RE.fullmatch(entry.name) and entry.is_dir()]
 
     def run_inputs(self, rid: str, hint) -> str:
         return json.dumps([hint, run_file_stamps(self.runs / rid)])

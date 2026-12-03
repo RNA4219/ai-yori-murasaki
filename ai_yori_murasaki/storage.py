@@ -115,16 +115,16 @@ def sanitize(value: Any, secrets: tuple[str, ...] = ()) -> Any:
 # --------------------------------------------------------------------------- #
 # path safety
 # --------------------------------------------------------------------------- #
+def _is_reparse_stat(st: os.stat_result) -> bool:
+    return stat.S_ISLNK(st.st_mode) or bool(getattr(st, "st_file_attributes", 0) & 0x400)
+
+
 def _is_reparse(path: Path) -> bool:
     try:
         st = path.lstat()
     except FileNotFoundError:
         return False
-    if path.is_symlink():
-        return True
-    if os.name == "nt":
-        return bool(getattr(st, "st_file_attributes", 0) & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
-    return False
+    return _is_reparse_stat(st)
 
 
 def _check_id(value: str, what: str) -> str:
@@ -293,7 +293,11 @@ class Store:
         return _safe_join(self.workspace, "runs", run_id)
 
     def _ledger_path(self, run_id: str) -> Path:
-        return _safe_join(self._run_dir(run_id), "events.jsonl")
+        _check_id(run_id, "run_id")
+        path = _safe_join(self.workspace, "runs", run_id, "events.jsonl")
+        if path.parent != self.workspace / "runs" / run_id:
+            raise DataError("path escapes run directory")
+        return path
 
     def _manifest_path(self, run_id: str) -> Path:
         return _safe_join(self._run_dir(run_id), "manifest.json")

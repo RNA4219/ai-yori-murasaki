@@ -18,14 +18,14 @@
   "deps_out": [
     "docs/tasks/TASK.incremental-monitor-11-23-2026.md"
   ],
-  "summary": "10万案件の1台帳だけを開いた差分更新と全件再構築の全行を比較した検収。書き込み失敗時の一覧・確認時刻と再試行の結果を記録する。固定の配送案件で両表示区分を比較し、Pythonで作成した索引をRustで差分更新した結果も記録する。",
-  "source_sha256": "e998ca0f136c574eab4dee265bf7c717bd87bdde1a5dde88a90a9b05ead100b5",
-  "generated_at": "00082",
+  "summary": "10万案件の1台帳だけを開いた差分更新と全件再構築の全行を比較した検収。書き込み失敗時の一覧・確認時刻と再試行の結果を記録する。固定の配送案件で両表示区分を比較し、Pythonで作成した索引をRustで差分更新した結果も記録する。1,000案件の全件再構築と差分更新を3実装で比較した中央値と全測定値を記録する。",
+  "source_sha256": "af53827fc7700fcc3d5c62e2f9e33fbf75af8eda31740284c515274b79eb832f",
+  "generated_at": "00083",
   "review": {
-    "reviewed_at": "2026-12-02T19:17:00+00:00",
+    "reviewed_at": "2026-12-03T02:37:34+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "e998ca0f136c574eab4dee265bf7c717bd87bdde1a5dde88a90a9b05ead100b5",
-    "summary_sha256": "8b16220dab686e5b91eaa16424598e9dae363d4f8be9df7e596ac8dc341048b6",
-    "scope": "案件索引の初回・差分更新、両画面の件数・公開項目の検収を原文と照合。"
+    "source_sha256": "af53827fc7700fcc3d5c62e2f9e33fbf75af8eda31740284c515274b79eb832f",
+    "summary_sha256": "a3b424c394d179cb015f2d75cf7b33c356f8c67359c99beb47bc2b7eba9e81b4",
+    "scope": "全件再構築と差分更新の計測条件、中央値、画面検証を原文と照合。"
   }
 }

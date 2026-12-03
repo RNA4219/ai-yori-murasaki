@@ -177,18 +177,20 @@ fn previous_runs(
 fn update_runs(
     db: &Connection,
     source: &Py<PyAny>,
-    hints: &BTreeMap<String, Option<String>>,
+    mut hints: BTreeMap<String, Option<String>>,
     full: bool,
     old_projection: bool,
 ) -> Result<(BTreeSet<String>, usize, usize)> {
     let mut previous = previous_runs(db, source, full, old_projection)?;
     let disk: Vec<String> = with_source(source, |s| s.call_method0("disk_runs")?.extract())?;
-    let ids: BTreeSet<_> = disk.into_iter().chain(hints.keys().cloned()).collect();
+    for rid in disk {
+        hints.entry(rid).or_default();
+    }
     let mut affected: BTreeSet<String> = BTreeSet::new();
     let mut verified = 0usize;
     let mut stmt = db.prepare("INSERT OR REPLACE INTO run_cache VALUES (?1, ?2, ?3, ?4, ?5)")?;
-    for rid in ids {
-        let hint = hints.get(&rid).and_then(Option::as_deref);
+    for (rid, hint) in hints {
+        let hint = hint.as_deref();
         let inputs: String = with_source(source, |s| {
             s.call_method1("run_inputs", (&rid, hint))?.extract()
         })?;
@@ -316,7 +318,7 @@ pub(super) fn build_monitor_index(
         let full = full || version == 0;
         let hints = catalog(&tx, &source, full)?;
         let (affected, checked, removed) =
-            update_runs(&tx, &source, &hints, full, version < current)?;
+            update_runs(&tx, &source, hints, full, version < current)?;
         rebuild_cases(&tx, &source, full || version < current, &affected)?;
         let total: i64 = tx.query_row("SELECT COUNT(*) FROM cases", [], |r| r.get(0))?;
         let stamp: String = with_source(&source, |s| s.call_method0("checked_at")?.extract())?;
