@@ -1,5 +1,5 @@
 {
-  "generated_at": "00082",
+  "generated_at": "00083",
   "nodes": {
     "AGENTS.md": {
       "role": "policy",
@@ -15,8 +15,8 @@
     "CHANGELOG.md": {
       "role": "history",
       "caps": "docs/birdseye/caps/CHANGELOG.md.json",
-      "mtime": "00082",
-      "source_sha256": "2273ff8ada86c181aa51f4f557e90572687ce1b3d5af0c7b4bca78e4b365858f"
+      "mtime": "00083",
+      "source_sha256": "fb336adbb9f9d80f5259a5e2f53bca9bf6dc4967d7e456669dc2871bed31e998"
     },
     "CHECKLISTS.md": {
       "role": "checklist",
@@ -668,14 +668,14 @@
     "docs/tasks/TASK.incremental-monitor-11-23-2026.md": {
       "role": "doc",
       "caps": "docs/birdseye/caps/docs.tasks.TASK.incremental-monitor-11-23-2026.md.json",
-      "source_sha256": "0c9b4c660ef6aa8323fd422a6e5bd3901298b904c9491527a2d0f8417b58dbfb",
-      "mtime": "00082"
+      "source_sha256": "d348f79e8164c72d97c4af438538108d3eb672da559526b2f2f34304607eeb67",
+      "mtime": "00083"
     },
     "docs/acceptance/AC-20261123-06.md": {
       "role": "doc",
       "caps": "docs/birdseye/caps/docs.acceptance.AC-20261123-06.md.json",
-      "source_sha256": "e998ca0f136c574eab4dee265bf7c717bd87bdde1a5dde88a90a9b05ead100b5",
-      "mtime": "00082"
+      "source_sha256": "af53827fc7700fcc3d5c62e2f9e33fbf75af8eda31740284c515274b79eb832f",
+      "mtime": "00083"
     },
     "docs/tasks/TASK.indexed-case-detail-11-23-2026.md": {
       "role": "doc",

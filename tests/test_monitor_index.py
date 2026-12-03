@@ -323,6 +323,16 @@ def test_reader_keeps_previous_generation_until_commit(store):
     assert read_page(store, 1, "operator")["campaigns"][0]["campaign_id"] == "new"
 
 
+def test_ledger_path_checks_all_ancestors_in_one_walk(store):
+    from ai_yori_murasaki import storage
+
+    ledger(store, "r", "case")
+    path = store.workspace / "runs" / "r" / "events.jsonl"
+    with patch.object(storage, "_assert_no_ancestor_reparse", wraps=storage._assert_no_ancestor_reparse) as walk:
+        assert store._ledger_path("r") == path
+    walk.assert_called_once_with(path)
+
+
 def test_initial_index_failure_is_retryable(store):
     ledger(store, "r", "case")
     with patch.object(store, "read_verified_events", side_effect=PermissionError("fixture")):

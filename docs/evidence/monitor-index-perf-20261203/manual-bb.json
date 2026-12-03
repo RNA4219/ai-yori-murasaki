@@ -1,0 +1,52 @@
+{
+  "initial": {
+    "cases": [
+      {
+        "case": "TC-INITIAL-OPERATOR",
+        "checks": 6,
+        "result": "passed"
+      },
+      {
+        "case": "TC-INITIAL-BLUE",
+        "checks": 6,
+        "result": "passed"
+      }
+    ],
+    "visible_headings": {
+      "operator": {
+        "heading": "案件一覧 2 件",
+        "result": "passed"
+      },
+      "blue": {
+        "heading": "案件一覧 2 件",
+        "result": "passed"
+      }
+    },
+    "all_api_rows_equal_to_baseline": true
+  },
+  "updated": {
+    "cases": [
+      {
+        "case": "TC-UPDATED-OPERATOR",
+        "checks": 7,
+        "result": "passed"
+      },
+      {
+        "case": "TC-UPDATED-BLUE",
+        "checks": 7,
+        "result": "passed"
+      }
+    ],
+    "visible_headings": {
+      "operator": {
+        "heading": "案件一覧 3 件",
+        "result": "passed"
+      },
+      "blue": {
+        "heading": "案件一覧 3 件",
+        "result": "passed"
+      }
+    },
+    "all_api_rows_equal_to_baseline": true
+  }
+}

@@ -14,6 +14,8 @@ Keep a Changelog の区分で管理する。記録には既存最大番号 +1 �
 
 ### Changed
 
+- 0063 — 2026-12-03。案件索引の構築で重複するパス検査と実行IDの並べ直しを省いた。1,000案件の全件再構築と差分更新を旧版と比較した。[Task 20261123-06](docs/tasks/TASK.incremental-monitor-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-06.md#索引構築の所要時間)
+
 - 0062 — 2026-12-03。案件一覧の索引作成と差分更新をRustへ移した。既存の索引を引き継ぎ、案件を追加・更新した後も運用者とBlueの件数・表示項目が一致することを確認した。[Task 20261123-06](docs/tasks/TASK.incremental-monitor-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-06.md#rust移行後の案件一覧)
 
 - 0061 — 2026-12-03。案件一覧のJSON整形をRustへ移した。運用者とBlueの表示項目と件数を、索引の有無を含めて照合した。[Task 20261123-04](docs/tasks/TASK.monitor-index-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-04.md#案件一覧のjson整形)
