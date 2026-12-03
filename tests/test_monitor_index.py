@@ -2,6 +2,8 @@
 import json
 import os
 import sqlite3
+import subprocess
+import sys
 from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
@@ -33,6 +35,49 @@ def test_schema_matches_original(updates):
             return exc.reason_code, str(exc)
         return "ok"
     assert verdict(validate_monitor_event) == verdict(lambda e: validate("evidence_event", e))
+
+
+def test_valid_index_does_not_load_general_validator(store):
+    ledger(store, "r", "case")
+    script = (
+        "import sys\n"
+        "from ai_yori_murasaki.cli import main\n"
+        "assert main() == 0\n"
+        "assert 'jsonschema' not in sys.modules\n"
+    )
+    subprocess.run([sys.executable, "-c", script, "--workspace", str(store.workspace),
+                    "--trusted-root", str(store.trusted_root), "monitor", "index"],
+                   cwd=Path(__file__).resolve().parents[1], check=True)
+
+
+def test_monitor_honors_registered_timestamp_checker():
+    from ai_yori_murasaki.contracts import FORMAT
+
+    with patch.dict(FORMAT.checkers, {"aym-timestamp": (lambda value: False, ())}):
+        with pytest.raises(DataError):
+            validate_monitor_event(EVENT)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windowsのリパース属性を確認する")
+def test_native_ancestor_probe_checks_current_directory_entry(tmp_path):
+    import _winapi
+    from ai_yori_murasaki._intake_index import reparse_status
+    from ai_yori_murasaki.storage import _assert_no_ancestor_reparse
+
+    target, entry = tmp_path / "target", tmp_path / "entry"
+    target.mkdir()
+    entry.mkdir()
+    assert reparse_status(entry) is False
+    entry.rmdir()
+    assert reparse_status(entry) is None
+    _assert_no_ancestor_reparse(entry)
+    _winapi.CreateJunction(str(target), str(entry))
+    try:
+        assert reparse_status(entry / "child") is True
+        with pytest.raises(DataError):
+            _assert_no_ancestor_reparse(entry / "child")
+    finally:
+        entry.rmdir()
 
 
 @pytest.fixture

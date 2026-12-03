@@ -4,6 +4,8 @@ use std::time::Duration;
 mod monitor_build;
 mod monitor_projection;
 mod monitor_read;
+#[cfg(windows)]
+mod windows_paths;
 
 use pyo3::exceptions::PyOSError;
 use pyo3::prelude::*;
@@ -65,6 +67,8 @@ fn register(
 
 #[pymodule]
 fn _intake_index(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    #[cfg(windows)]
+    module.add_function(wrap_pyfunction!(windows_paths::reparse_status, module)?)?;
     module.add_function(wrap_pyfunction!(
         monitor_build::build_monitor_index,
         module
