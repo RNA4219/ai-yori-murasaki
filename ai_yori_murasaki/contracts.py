@@ -2,27 +2,21 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from functools import cache
 import hashlib
 from importlib.resources import files
 import re
 from typing import Any, Callable
 
-from jsonschema import Draft202012Validator, FormatChecker
-from referencing import Registry, Resource
-from referencing.exceptions import NoSuchResource
-
 from .jsonio import ContractError, DataError, canonical, digest, loads
 
 KINDS = ("campaign", "run", "evidence_event", "oracle_predicate",
          "finding", "remediation", "approval", "final_verdict")
-FORMAT = FormatChecker()
 
 _TIMESTAMP_RE = re.compile(
     r"\d{4}-\d{2}-\d{2}T[0-2]\d:[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-][0-2]\d:[0-5]\d)")
 
 
-@FORMAT.checks("date-time", raises=(ValueError, TypeError))
-@FORMAT.checks("aym-timestamp", raises=(ValueError, TypeError))
 def _aware_datetime(value: Any) -> bool:
     if not isinstance(value, str):
         return True
@@ -32,26 +26,38 @@ def _aware_datetime(value: Any) -> bool:
     return parsed.tzinfo is not None
 
 
-def _no_retrieval(uri: str) -> Resource:
-    raise NoSuchResource(ref=uri)
+@cache
+def _read_schema(name: str) -> dict:
+    if name != "common" and name not in KINDS:
+        raise ContractError("unknown contract", "input_invalid")
+    path = files("ai_yori_murasaki").joinpath("schemas", "v1", f"{name}.schema.json")
+    return loads(path.read_bytes())
 
 
-_DOCUMENTS: dict[str, dict] = {}
-for _name in ("common", *KINDS):
-    _raw = files("ai_yori_murasaki").joinpath(
-        "schemas", "v1", f"{_name}.schema.json").read_bytes()
-    _schema = loads(_raw)
-    Draft202012Validator.check_schema(_schema)
-    _DOCUMENTS[_name] = _schema
-_REGISTRY = Registry(retrieve=_no_retrieval).with_resources(
-    (doc["$id"], Resource.from_contents(doc)) for doc in _DOCUMENTS.values()
-)
+def __getattr__(name: str):
+    if name == "FORMAT":
+        from ._contract_schema import FORMAT
+        globals()["FORMAT"] = FORMAT
+        return FORMAT
+    raise AttributeError(name)
+
+
+def _monitor_timestamp(value: Any) -> bool:
+    # 公開の FORMAT に検査を追加した利用者には従来の形式判定を適用する。
+    checker = globals().get("FORMAT")
+    if checker is not None:
+        return checker.conforms(value, "aym-timestamp")
+    try:
+        return _aware_datetime(value)
+    except (TypeError, ValueError):
+        return False
 
 
 def load_schema(name: str) -> dict:
-    if name not in _DOCUMENTS:
+    from ._contract_schema import DOCUMENTS
+    if name not in DOCUMENTS:
         raise ContractError("unknown contract", "input_invalid")
-    return _DOCUMENTS[name]
+    return DOCUMENTS[name]
 
 
 def _parse_timestamp(value: str) -> datetime:
@@ -93,12 +99,8 @@ def validate(kind: str, value: Any) -> None:
     if kind not in KINDS and kind != "seal":
         raise ContractError("unknown contract", "input_invalid")
     canonical(value)
-    if kind == "seal":
-        schema = {**_DOCUMENTS["common"], "$ref": "#/$defs/seal"}
-    else:
-        schema = _DOCUMENTS[kind]
-    error = next(Draft202012Validator(schema, registry=_REGISTRY,
-                                     format_checker=FORMAT).iter_errors(value), None)
+    from ._contract_schema import schema_error
+    error = schema_error(kind, value)
     if error is not None:
         raise ContractError(f"{kind}: {error.validator} validation failed",
                             "input_invalid")

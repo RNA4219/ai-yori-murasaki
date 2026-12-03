@@ -174,7 +174,9 @@ class _IndexSource:
         from .server import _campaign_fields
 
         fields = _campaign_fields(cid, summary)
-        blue_counts = _campaign_fields(cid, summary.diagnostics_only(), "blue")[1]
+        blue_counts = fields[1]
+        if summary.private_finding_ids or summary.csv_only_failures:
+            blue_counts = _campaign_fields(cid, summary.diagnostics_only(), "blue")[1]
         keys = ("finding_id", "severity", "title", "source")
         excerpt = [tuple(item.get(key) if isinstance(item.get(key), str) else None for key in keys)
                    for item in islice(summary.findings.values(), 4)]

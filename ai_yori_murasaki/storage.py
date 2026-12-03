@@ -22,6 +22,13 @@ from typing import Any, Callable, Iterator
 
 from .jsonio import MAX_JSON_BYTES, DataError, canonical, digest, loads
 
+_native_reparse_status = None
+if os.name == "nt":
+    try:
+        from ._intake_index import reparse_status as _native_reparse_status
+    except ImportError:
+        pass
+
 ZERO = "0" * 64
 MAX_EVENT_BYTES = 1024 * 1024
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -182,6 +189,12 @@ def _assert_outside_repo(path: Path) -> None:
 def _assert_no_ancestor_reparse(path: Path) -> None:
     """Reject any ancestor of path (up to filesystem root) that is a reparse point."""
     path = path.absolute()
+    if _native_reparse_status is not None:
+        linked = _native_reparse_status(path)
+        if linked is True:
+            raise DataError("storage root has a symlink/reparse ancestor")
+        if linked is False:
+            return
     for current in (*reversed(path.parents), path):
         if _is_reparse(current):
             raise DataError("storage root has a symlink/reparse ancestor")
@@ -462,10 +475,12 @@ class Store:
     # -- ledger ------------------------------------------------------------ #
     def _read_events_raw(self, run_id: str) -> list[dict]:
         path = self._ledger_path(run_id)
-        if _is_reparse(path):
-            raise DataError("ledger must not be a symlink")
-        if not path.exists():
+        try:
+            info = path.lstat()
+        except FileNotFoundError:
             return []
+        if _is_reparse_stat(info):
+            raise DataError("ledger must not be a symlink")
         raw = path.read_bytes()
         if raw and not raw.endswith(b"\n"):
             raise DataError("incomplete ledger write")

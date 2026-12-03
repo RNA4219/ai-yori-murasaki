@@ -16,3 +16,5 @@ next_review_due: 2026-12-23
 Rustへの移行では、現行版の索引を引き継ぎ、変更のあった実行とその所属案件だけを更新する。初回作成後と案件の追加・更新後に、運用者とBlueの一覧件数・表示項目を移行前と照合する。[評価条件](../evaluation-manifests/EV-20261203-monitor-build.json)・[検収結果](../acceptance/AC-20261123-06.md#rust移行後の案件一覧)
 
 索引構築の処理時間を短縮する。1,000案件のうち1案件を更新し、CLIの起動から終了までを、旧Python版・修正前Rust版・修正版で同じ順序配分で比較する。[評価条件](../evaluation-manifests/EV-20261203-monitor-index-perf.json)・[検収結果](../acceptance/AC-20261123-06.md#索引構築の所要時間)
+
+汎用のスキーマ検証器の読み込みとWindowsの階層検査にかかる時間を減らす。前回の修正版を同じ試行列で再測定し、全件再構築と差分更新の中央値を比較する。[評価条件](../evaluation-manifests/EV-20261203-monitor-index-perf2.json)・[技術検収](../acceptance/AC-20261123-06.md#起動とファイル属性取得の短縮)

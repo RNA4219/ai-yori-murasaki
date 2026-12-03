@@ -1,0 +1,243 @@
+{
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python": "3.11.9",
+  "versions": {
+    "python": "6e9679a00a7479de265aa23e205021cad40242e6",
+    "prior": "13473916d08176db8d18c82e40f40a2835e05978",
+    "candidate": "13473916d08176db8d18c82e40f40a2835e05978+bundle-2a47f1386bf3"
+  },
+  "cases": 1000,
+  "changed": 1,
+  "rounds": 6,
+  "all_36_row_hashes_match": "230a93fcb3516f5506eb3ede8ea4f1b6cfe867a4c7a74ed03da19ee37d211697",
+  "rechecked": {
+    "full": 1000,
+    "delta": 1
+  },
+  "median_cli_seconds": {
+    "python_full": 3.8623255,
+    "prior_delta": 1.0467795,
+    "new_full": 1.9506385,
+    "python_delta": 1.2775064999999999,
+    "prior_full": 2.7479395,
+    "new_delta": 0.971981
+  },
+  "measurements": [
+    {
+      "round": 1,
+      "implementation": "python",
+      "mode": "full",
+      "seconds": 10.231361
+    },
+    {
+      "round": 1,
+      "implementation": "prior",
+      "mode": "delta",
+      "seconds": 2.186431
+    },
+    {
+      "round": 1,
+      "implementation": "new",
+      "mode": "delta",
+      "seconds": 1.154525
+    },
+    {
+      "round": 1,
+      "implementation": "new",
+      "mode": "full",
+      "seconds": 1.884744
+    },
+    {
+      "round": 1,
+      "implementation": "prior",
+      "mode": "full",
+      "seconds": 2.470819
+    },
+    {
+      "round": 1,
+      "implementation": "python",
+      "mode": "delta",
+      "seconds": 1.242869
+    },
+    {
+      "round": 2,
+      "implementation": "prior",
+      "mode": "delta",
+      "seconds": 1.051496
+    },
+    {
+      "round": 2,
+      "implementation": "new",
+      "mode": "full",
+      "seconds": 1.873044
+    },
+    {
+      "round": 2,
+      "implementation": "python",
+      "mode": "full",
+      "seconds": 3.95795
+    },
+    {
+      "round": 2,
+      "implementation": "python",
+      "mode": "delta",
+      "seconds": 1.176315
+    },
+    {
+      "round": 2,
+      "implementation": "new",
+      "mode": "delta",
+      "seconds": 1.046517
+    },
+    {
+      "round": 2,
+      "implementation": "prior",
+      "mode": "full",
+      "seconds": 3.164755
+    },
+    {
+      "round": 3,
+      "implementation": "new",
+      "mode": "full",
+      "seconds": 1.800413
+    },
+    {
+      "round": 3,
+      "implementation": "python",
+      "mode": "delta",
+      "seconds": 1.402613
+    },
+    {
+      "round": 3,
+      "implementation": "prior",
+      "mode": "delta",
+      "seconds": 1.022574
+    },
+    {
+      "round": 3,
+      "implementation": "prior",
+      "mode": "full",
+      "seconds": 2.820963
+    },
+    {
+      "round": 3,
+      "implementation": "python",
+      "mode": "full",
+      "seconds": 3.465344
+    },
+    {
+      "round": 3,
+      "implementation": "new",
+      "mode": "delta",
+      "seconds": 0.915762
+    },
+    {
+      "round": 4,
+      "implementation": "python",
+      "mode": "delta",
+      "seconds": 1.312144
+    },
+    {
+      "round": 4,
+      "implementation": "prior",
+      "mode": "full",
+      "seconds": 2.303787
+    },
+    {
+      "round": 4,
+      "implementation": "new",
+      "mode": "full",
+      "seconds": 2.016533
+    },
+    {
+      "round": 4,
+      "implementation": "new",
+      "mode": "delta",
+      "seconds": 0.989834
+    },
+    {
+      "round": 4,
+      "implementation": "prior",
+      "mode": "delta",
+      "seconds": 1.031861
+    },
+    {
+      "round": 4,
+      "implementation": "python",
+      "mode": "full",
+      "seconds": 4.013127
+    },
+    {
+      "round": 5,
+      "implementation": "prior",
+      "mode": "full",
+      "seconds": 2.853001
+    },
+    {
+      "round": 5,
+      "implementation": "new",
+      "mode": "delta",
+      "seconds": 0.934331
+    },
+    {
+      "round": 5,
+      "implementation": "python",
+      "mode": "delta",
+      "seconds": 1.170521
+    },
+    {
+      "round": 5,
+      "implementation": "python",
+      "mode": "full",
+      "seconds": 3.493967
+    },
+    {
+      "round": 5,
+      "implementation": "new",
+      "mode": "full",
+      "seconds": 2.088869
+    },
+    {
+      "round": 5,
+      "implementation": "prior",
+      "mode": "delta",
+      "seconds": 1.042063
+    },
+    {
+      "round": 6,
+      "implementation": "new",
+      "mode": "delta",
+      "seconds": 0.954128
+    },
+    {
+      "round": 6,
+      "implementation": "python",
+      "mode": "full",
+      "seconds": 3.766701
+    },
+    {
+      "round": 6,
+      "implementation": "prior",
+      "mode": "full",
+      "seconds": 2.674916
+    },
+    {
+      "round": 6,
+      "implementation": "prior",
+      "mode": "delta",
+      "seconds": 1.484496
+    },
+    {
+      "round": 6,
+      "implementation": "python",
+      "mode": "delta",
+      "seconds": 1.596218
+    },
+    {
+      "round": 6,
+      "implementation": "new",
+      "mode": "full",
+      "seconds": 2.19792
+    }
+  ]
+}

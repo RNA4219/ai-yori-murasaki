@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.1",
+  "profile": "workflow",
+  "manifest_id": "eval:20261203-monitor-index-perf2",
+  "task_id": "20261123-06",
+  "owner": "RNA4219",
+  "purpose": "comparison",
+  "status": "completed",
+  "freeze_date": "2026-12-03",
+  "hypothesis": "同じ1,000案件で修正版の全件再構築が旧Python版と修正前Rust版の両方より短時間で完了し、差分更新の中央値も両版を上回らない。",
+  "action_delta": "モニターの通常入力で汎用検証器の初期化を省き、Windowsの階層検査で必要な属性を取得する。",
+  "negative_control": "全件で1,000実行、差分で1実行を再検証し、公開順の全1,000行は元の基準ハッシュと一致する。",
+  "identity": {
+    "legacy": {
+      "label": "prior",
+      "source_path": ".",
+      "source_revision": "13473916d08176db8d18c82e40f40a2835e05978",
+      "source_sha256": "sha256:3f6f5e583c685f5ac648f925ab8ad0f7e94cc8095cf551b81b31f026e651927e",
+      "input_sha256": "sha256:7d3bf7907dc6bc77265adec254b8a5aeda013cb18435ac6fe77f9bff3970b748"
+    },
+    "candidate": {
+      "label": "new",
+      "source_path": ".",
+      "source_revision": "13473916d08176db8d18c82e40f40a2835e05978+bundle-2a47f1386bf3",
+      "source_sha256": "sha256:2a47f1386bf315d9dc069f492fe43ff63cee7eb173b9da62f4448f04b94ed3f3",
+      "input_sha256": "sha256:7d3bf7907dc6bc77265adec254b8a5aeda013cb18435ac6fe77f9bff3970b748"
+    },
+    "runner": {
+      "id": "AYM public CLI; paired fixture restore; perf_counter",
+      "sha256": "sha256:754b92bff29b74ba0c130b3e8dfb2455a98480bb48f9af5d747b7eff5d88ded9"
+    }
+  },
+  "evaluation": {
+    "dataset_id": "fixed-1000-one-renamed-from-previous-benchmark",
+    "dataset_sha256": "sha256:7d3bf7907dc6bc77265adec254b8a5aeda013cb18435ac6fe77f9bff3970b748",
+    "measurement_unit": "task",
+    "primary_metric": "candidate_full_seconds",
+    "model_version": "not_used:fixed_cli",
+    "policy_version": "case-list-v5",
+    "configuration": {
+      "old_python": {
+        "label": "python",
+        "source_path": ".",
+        "source_revision": "6e9679a00a7479de265aa23e205021cad40242e6",
+        "source_sha256": "sha256:f0e82ef1499e9d1ec8aec71b4d9bb77039761298656df0f75efe885ddaa37bb1",
+        "input_sha256": "sha256:7d3bf7907dc6bc77265adec254b8a5aeda013cb18435ac6fe77f9bff3970b748"
+      },
+      "labels": [
+        "python_full",
+        "prior_delta",
+        "new_full",
+        "python_delta",
+        "prior_full",
+        "new_delta"
+      ],
+      "order": [
+        0,
+        1,
+        5,
+        2,
+        4,
+        3
+      ],
+      "rounds": 6,
+      "rotations": "round r adds r modulo 6 to every index",
+      "warmup": "one untimed-by-metric run per variant",
+      "scope": "CLI process launch to exit, warm filesystem cache; restoration and verification outside timer",
+      "pass_criteria": "修正版のfull中央値が両比較版より短い。差分中央値が両比較版以下。全36計測で期待行のハッシュと再検証数が一致。"
+    }
+  },
+  "external_mutations": {
+    "registry_frozen": true,
+    "submission_frozen": true
+  },
+  "outcome": {
+    "artifact_path": "../evidence/monitor-index-perf2-20261203/results.json",
+    "artifact_sha256": "sha256:81b35596bc6d1f44d7c88b3a8e5dce79292a2bcfb6c44858921ad6288c32b12b",
+    "records": 36,
+    "metrics": {
+      "candidate_full_seconds": 1.9506385,
+      "candidate_delta_seconds": 0.971981
+    },
+    "error_count": 0,
+    "timeout_count": 0,
+    "crash_count": 0
+  }
+}

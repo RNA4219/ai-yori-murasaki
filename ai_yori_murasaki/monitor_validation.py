@@ -1,7 +1,7 @@
 """モニターの台帳読み取りに使う、ローカルの証跡スキーマ検証。"""
 import jsonschema_rs
 
-from .contracts import FORMAT, load_schema, validate
+from .contracts import _monitor_timestamp, _read_schema, validate
 from .jsonio import canonical
 
 
@@ -9,12 +9,15 @@ def _reject_external(uri: str):
     raise ValueError("external schema retrieval is disabled")
 
 
-_common = load_schema("common")
+_common = _read_schema("common")
+_event = _read_schema("evidence_event")
 _registry = jsonschema_rs.Registry([(_common["$id"], _common)], retriever=_reject_external)
+for _schema in (_common, _event):
+    jsonschema_rs.meta.validate(_schema, registry=_registry)
 _validator = jsonschema_rs.Draft202012Validator(
-    load_schema("evidence_event"), registry=_registry, retriever=_reject_external,
+    _event, registry=_registry, retriever=_reject_external,
     validate_formats=True,
-    formats={"aym-timestamp": lambda value: FORMAT.conforms(value, "aym-timestamp")},
+    formats={"aym-timestamp": _monitor_timestamp},
 )
 
 
