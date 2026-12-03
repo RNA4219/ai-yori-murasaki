@@ -4,6 +4,26 @@ import {once} from 'node:events';
 import {createInterface} from 'node:readline';
 import {chromium} from 'playwright';
 
+function readStamp(element) {
+  const cs = getComputedStyle(element);
+  const bg = cs.backgroundColor;
+  const transparent = bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
+  const head = transparent ? element.closest('.product-head') : null;
+  return {
+    glyph: element.textContent.trim(),
+    width: cs.width,
+    height: cs.height,
+    border: cs.borderTop,
+    borderRadius: cs.borderRadius,
+    color: cs.color,
+    fontFamily: cs.fontFamily,
+    fontSize: cs.fontSize,
+    fontWeight: cs.fontWeight,
+    letterSpacing: cs.letterSpacing,
+    background: transparent ? (head ? getComputedStyle(head).backgroundColor : bg) : bg
+  };
+}
+
 async function checkPicker(page) {
   const accounts = [
     { label: "許可した利用者", email: "member@studio.example" },
@@ -123,6 +143,7 @@ async function exercise(browser, {monitor, provider}, width, policy) {
     const entry = await page.goto(deepLink);
     assert.match((await entry.securityDetails()).protocol, /^TLS 1\.[23]$/);
     await checkLoginScreen('モニターにログイン');
+    const loginStamp = await page.locator('.brand-stamp').evaluate(readStamp);
     assert.equal(await page.getByRole('navigation').count(), 0);
     assert.equal(await health(), 401);
     const forbidden = 'このアカウントでは利用できません';
@@ -142,6 +163,10 @@ async function exercise(browser, {monitor, provider}, width, policy) {
     const allowed = policy === 'domain' ? 'ドメインのみ一致' : '許可した利用者';
     await choose(allowed);
     await page.waitForURL(deepLink);
+    if (policy !== 'both') {
+      assert.deepEqual(await page.locator('.product-stamp').evaluate(readStamp), loginStamp,
+        'ログイン画面と製品画面の「紫」の印が一致する');
+    }
     assert.equal(await health(), 200);
     await secureCookie('aym_session_', '/');
     const nav = page.getByRole('navigation', {name:'画面を切り替える'});

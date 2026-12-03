@@ -2,7 +2,7 @@
   "id": "CHANGELOG.md",
   "role": "history",
   "public_api": [],
-  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。テスト用アカウント選択画面の変更は0058に記録する。メール登録と追加認証のRust移行は0059に記録する。案件閲覧時のRust移行を0060に記録する。案件一覧のJSON整形のRust移行を0061に記録する。案件索引の作成・差分更新のRust移行を0062に記録する。案件索引の処理時間短縮を0063に記録する。索引構築の起動時と階層検査の短縮を0064に記録する。",
+  "summary": "製品の変更履歴。モニターの Google ログイン画面を含む各変更を Task と技術検収へ結び付ける。メール登録と追加認証の変更は0057から引ける。テスト用アカウント選択画面の変更は0058に記録する。メール登録と追加認証のRust移行は0059に記録する。案件閲覧時のRust移行を0060に記録する。案件一覧のJSON整形のRust移行を0061に記録する。案件索引の作成・差分更新のRust移行を0062に記録する。案件索引の処理時間短縮を0063に記録する。索引構築の起動時と階層検査の短縮を0064に記録する。認証画面の製品アイコンの統一を0065に記録する。",
   "deps_out": [
     "docs/NOTION-IMPORT.md",
     "docs/SOURCES.md",
@@ -125,13 +125,13 @@
     "tests/test_wazuh_live.py",
     "tests/test_wazuh_smoke.py"
   ],
-  "source_sha256": "091d14f6304c397c4b9b75fc67885d5878e62ee310278381887fb0713ad43cd4",
-  "generated_at": "00084",
+  "source_sha256": "ca49facb3f0f342423fa06696b1ce304cce1caad90e189fdab720425018e44d8",
+  "generated_at": "00086",
   "review": {
-    "reviewed_at": "2026-12-03T03:22:05+00:00",
+    "reviewed_at": "2026-12-03T05:04:54+00:00",
     "reviewed_by": "Codex",
-    "source_sha256": "091d14f6304c397c4b9b75fc67885d5878e62ee310278381887fb0713ad43cd4",
-    "summary_sha256": "8fe414f56727d39ce528aa2102e3d1d495cdfd36689d41df9c8900e39bb5052f",
-    "scope": "起動時の検証器、Windowsの属性検査、3実装の計測値と表示区分を原文と照合。"
+    "source_sha256": "ca49facb3f0f342423fa06696b1ce304cce1caad90e189fdab720425018e44d8",
+    "summary_sha256": "07844ca164f69dc0d95f2dd2c525aff0efa3ccaec2041a20132e3ec88ad5ba77",
+    "scope": "認証3画面の製品アイコンについて、原文、要約、PCとスマートフォン幅の検収結果を照合。"
   }
 }

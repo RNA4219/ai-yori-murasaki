@@ -14,6 +14,8 @@ Keep a Changelog の区分で管理する。記録には既存最大番号 +1 �
 
 ### Changed
 
+- 0065 — 2026-12-03。ログイン、新規登録、追加認証で製品名の横に表示する「紫」の印を、モニターと同じ濃紫地・白文字の30px角に揃えた。[Task 20261128-04](docs/tasks/TASK.monitor-login-screen-11-28-2026.md)・[表示の照合](docs/acceptance/AC-20261128-04.md#認証画面の製品アイコン)
+
 - 0064 — 2026-12-03。案件索引の起動時に読み込むスキーマとWindowsで取得するファイル属性を絞り、全件再構築と差分更新の所要時間を短縮した。[Task 20261123-06](docs/tasks/TASK.incremental-monitor-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-06.md#起動とファイル属性取得の短縮)
 
 - 0063 — 2026-12-03。案件索引の構築で重複するパス検査と実行IDの並べ直しを省いた。1,000案件の全件再構築と差分更新を旧版と比較した。[Task 20261123-06](docs/tasks/TASK.incremental-monitor-11-23-2026.md)・[検収](docs/acceptance/AC-20261123-06.md#索引構築の所要時間)
